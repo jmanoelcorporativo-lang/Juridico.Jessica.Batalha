@@ -1,0 +1,1963 @@
+<!DOCTYPE html>
+<html lang="pt-BR" class="dark">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Jessica Batalha — Painel Jurídico Inteligente</title>
+
+<!-- ============================================================
+     CDNs: Tailwind, Lucide, Chart.js, jsPDF, Google Fonts
+============================================================ -->
+<script src="https://cdn.tailwindcss.com"></script>
+<script src="https://unpkg.com/lucide@latest/dist/umd/lucide.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700;800&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+<script>
+// === TAILWIND CONFIG ===
+tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        vinho:   { 50:'#FDF4F7', 100:'#F8E4EB', 200:'#E9C0CE', 300:'#C57E96', 400:'#8A3A57', 500:'#4A1D2F', 600:'#3D1727', 700:'#2E121E', 800:'#1F0C14', 900:'#10060A' },
+        grafite: { 50:'#F7F7F7', 100:'#E5E5E5', 200:'#C2C2C2', 300:'#8F8F8F', 400:'#5C5C5C', 500:'#2E2E2E', 600:'#1A1A1A', 700:'#121212', 800:'#0A0A0A', 900:'#050505' },
+        dourado: { 50:'#FBF6EE', 100:'#F4E7D2', 200:'#E8CFA8', 300:'#DCB77E', 400:'#D4AF88', 500:'#B98C5E', 600:'#94703F', 700:'#6F5430', 800:'#4A3820', 900:'#251C10' },
+        royal:   { 50:'#EEF2FF', 100:'#D8E0FF', 200:'#B0C0FF', 300:'#7E94FF', 400:'#4E6BFF', 500:'#1E3A8A', 600:'#172E6E', 700:'#112352', 800:'#0B1737', 900:'#060B1B' },
+        gelo:    '#F8FAFC'
+      },
+      fontFamily: {
+        serif:  ['"Playfair Display"','serif'],
+        sans:   ['Inter','sans-serif']
+      },
+      boxShadow: {
+        soft:   '0 8px 30px rgba(0,0,0,0.12)',
+        glow:   '0 0 30px rgba(212,175,136,0.25)',
+        inset:  'inset 0 1px 0 rgba(255,255,255,0.06)'
+      },
+      animation: {
+        'fade-in':   'fadeIn .35s ease-out',
+        'slide-up':  'slideUp .35s ease-out',
+        'pulse-soft':'pulseSoft 2.4s ease-in-out infinite',
+        'shimmer':   'shimmer 1.6s linear infinite'
+      },
+      keyframes: {
+        fadeIn:   { '0%':{opacity:0}, '100%':{opacity:1} },
+        slideUp:  { '0%':{transform:'translateY(12px)',opacity:0}, '100%':{transform:'translateY(0)',opacity:1} },
+        pulseSoft:{ '0%,100%':{opacity:1}, '50%':{opacity:.55} },
+        shimmer:  { '0%':{backgroundPosition:'-400px 0'}, '100%':{backgroundPosition:'400px 0'} }
+      }
+    }
+  }
+}
+</script>
+
+<style>
+/* === GLOBAL STYLES === */
+*{ -webkit-font-smoothing:antialiased; }
+html, body { font-family:'Inter', sans-serif; }
+.font-serif { font-family:'Playfair Display', serif; letter-spacing:.5px; }
+
+/* Scrollbar premium */
+::-webkit-scrollbar { width:8px; height:8px; }
+::-webkit-scrollbar-track { background:transparent; }
+::-webkit-scrollbar-thumb { background:rgba(212,175,136,.35); border-radius:8px; }
+::-webkit-scrollbar-thumb:hover { background:rgba(212,175,136,.65); }
+
+/* Glassmorphism */
+.glass {
+  background: rgba(255,255,255,0.55);
+  backdrop-filter: blur(18px) saturate(140%);
+  -webkit-backdrop-filter: blur(18px) saturate(140%);
+  border: 1px solid rgba(255,255,255,0.4);
+}
+.dark .glass {
+  background: rgba(26,26,26,0.55);
+  border: 1px solid rgba(212,175,136,0.12);
+}
+.glass-strong {
+  background: rgba(255,255,255,0.85);
+  backdrop-filter: blur(22px) saturate(150%);
+}
+.dark .glass-strong { background: rgba(18,18,18,0.85); }
+
+/* Background patterns */
+.bg-luxe {
+  background:
+    radial-gradient(1200px 600px at -10% -20%, rgba(74,29,47,.25), transparent 60%),
+    radial-gradient(900px 500px at 110% 10%, rgba(30,58,138,.20), transparent 60%),
+    radial-gradient(1000px 700px at 50% 120%, rgba(212,175,136,.18), transparent 60%),
+    #F8FAFC;
+}
+.dark .bg-luxe {
+  background:
+    radial-gradient(1200px 600px at -10% -20%, rgba(74,29,47,.55), transparent 60%),
+    radial-gradient(900px 500px at 110% 10%, rgba(30,58,138,.35), transparent 60%),
+    radial-gradient(1000px 700px at 50% 120%, rgba(212,175,136,.18), transparent 60%),
+    #0A0A0A;
+}
+
+/* Gold accent */
+.text-gold-grad{
+  background: linear-gradient(135deg,#D4AF88 0%,#F4E7D2 50%,#B98C5E 100%);
+  -webkit-background-clip:text; background-clip:text; color:transparent;
+}
+.border-gold { border-color: rgba(212,175,136,.4); }
+.btn-primary{
+  background: linear-gradient(135deg,#4A1D2F,#2E121E);
+  color:#F4E7D2; border:1px solid rgba(212,175,136,.35);
+  transition: all .25s ease;
+}
+.btn-primary:hover{ box-shadow:0 0 25px rgba(212,175,136,.35); transform:translateY(-1px); }
+.btn-gold{
+  background: linear-gradient(135deg,#D4AF88,#B98C5E);
+  color:#1A1A1A; border:1px solid rgba(212,175,136,.55);
+}
+.btn-gold:hover{ filter:brightness(1.05); transform:translateY(-1px); }
+.btn-ghost{
+  background: transparent; border:1px solid rgba(212,175,136,.3);
+}
+.btn-ghost:hover{ background: rgba(212,175,136,.08); }
+
+/* Skeleton shimmer */
+.skeleton{
+  background: linear-gradient(90deg,#e5e7eb 25%,#f3f4f6 50%,#e5e7eb 75%);
+  background-size:800px 100%;
+  animation: shimmer 1.6s linear infinite;
+  border-radius:8px;
+}
+.dark .skeleton{
+  background: linear-gradient(90deg,#1f1f1f 25%,#2b2b2b 50%,#1f1f1f 75%);
+  background-size:800px 100%;
+}
+
+/* Sidebar items */
+.nav-item{
+  display:flex; align-items:center; gap:.75rem;
+  padding:.65rem .85rem; border-radius:.75rem;
+  color:#C2C2C2; transition: all .2s;
+  border: 1px solid transparent;
+  position: relative;
+}
+.nav-item:hover{ background: rgba(212,175,136,.08); color:#F4E7D2; }
+.nav-item.active{
+  background: linear-gradient(135deg, rgba(74,29,47,.7), rgba(46,18,30,.7));
+  color:#F4E7D2; border-color: rgba(212,175,136,.35);
+  box-shadow: 0 4px 14px rgba(0,0,0,.25), inset 0 1px 0 rgba(255,255,255,.05);
+}
+.nav-item.active::before{
+  content:''; position:absolute; left:-2px; top:8px; bottom:8px; width:3px;
+  background: linear-gradient(180deg,#D4AF88,#B98C5E); border-radius:3px;
+}
+
+/* Card hover */
+.kpi-card{ transition:all .3s; }
+.kpi-card:hover{ transform:translateY(-3px); box-shadow:0 18px 40px rgba(0,0,0,.18); }
+
+/* Tag chips */
+.chip{
+  display:inline-flex; align-items:center; gap:.35rem;
+  padding:.18rem .55rem; font-size:.7rem; border-radius:999px;
+  font-weight:600;
+}
+
+/* Inputs */
+.input{
+  width:100%; padding:.6rem .8rem; border-radius:.6rem;
+  border:1px solid rgba(212,175,136,.25);
+  background: rgba(255,255,255,.6); color:#1A1A1A;
+  font-size:.875rem; outline:none; transition:.2s;
+}
+.dark .input{ background: rgba(26,26,26,.6); color:#F4E7D2; border-color: rgba(212,175,136,.2); }
+.input:focus{ border-color:#D4AF88; box-shadow:0 0 0 3px rgba(212,175,136,.18); }
+.label{ font-size:.72rem; font-weight:600; text-transform:uppercase; letter-spacing:.06em; color:#8A6E4C; }
+.dark .label{ color:#D4AF88; }
+
+/* Tables */
+.tbl th{ font-size:.7rem; text-transform:uppercase; letter-spacing:.06em; color:#8F8F8F; font-weight:700; padding:.7rem .8rem; text-align:left; }
+.tbl td{ padding:.85rem .8rem; font-size:.875rem; border-top:1px solid rgba(212,175,136,.12); }
+.tbl tr:hover td{ background: rgba(212,175,136,.05); }
+
+/* Modal */
+.modal-back{ background:rgba(0,0,0,.55); backdrop-filter: blur(6px); }
+
+/* Toasts */
+#toasts { position:fixed; right:1rem; bottom:1rem; z-index:200; display:flex; flex-direction:column; gap:.5rem; }
+.toast{
+  background: rgba(26,26,26,.92); color:#F4E7D2; padding:.75rem 1rem;
+  border-left:3px solid #D4AF88; border-radius:.5rem; box-shadow:0 8px 24px rgba(0,0,0,.4);
+  display:flex; gap:.6rem; align-items:center; min-width:240px;
+}
+
+/* Tooltip */
+.tooltip { position:relative; }
+.tooltip:hover::after{
+  content:attr(data-tooltip); position:absolute; bottom:calc(100% + 6px); left:50%;
+  transform:translateX(-50%); background:#1A1A1A; color:#F4E7D2; padding:.3rem .55rem;
+  border-radius:.35rem; font-size:.7rem; white-space:nowrap; z-index:50;
+}
+
+/* Calendar */
+.cal-day{
+  aspect-ratio:1/1; display:flex; flex-direction:column; padding:.4rem;
+  border-radius:.55rem; border:1px solid rgba(212,175,136,.12);
+  cursor:pointer; transition:.2s; font-size:.78rem;
+  background: rgba(255,255,255,.4);
+}
+.dark .cal-day{ background: rgba(26,26,26,.4); }
+.cal-day:hover{ background: rgba(212,175,136,.12); }
+.cal-day.today{ border:1.5px solid #D4AF88; box-shadow:0 0 0 2px rgba(212,175,136,.18); }
+.cal-day.has-event{ background: linear-gradient(135deg, rgba(74,29,47,.18), rgba(30,58,138,.10)); }
+.cal-day.muted{ opacity:.35; }
+
+/* Kanban */
+.kanban-card{
+  background: rgba(255,255,255,.7); padding:.75rem; border-radius:.6rem;
+  border:1px solid rgba(212,175,136,.2); cursor:grab; transition:.2s;
+}
+.dark .kanban-card{ background: rgba(26,26,26,.7); }
+.kanban-card:hover{ box-shadow:0 8px 20px rgba(0,0,0,.18); transform:translateY(-2px); }
+
+/* Mobile sidebar */
+@media (max-width: 1024px) {
+  #sidebar.collapsed-mobile { transform: translateX(-100%); }
+}
+.sidebar-transition { transition: transform .3s, width .3s; }
+
+/* Progress bar */
+.progress { height:6px; background:rgba(212,175,136,.12); border-radius:999px; overflow:hidden; }
+.progress > div { height:100%; background:linear-gradient(90deg,#D4AF88,#B98C5E); border-radius:999px; }
+
+/* Search highlight */
+mark{ background: rgba(212,175,136,.45); color:inherit; padding:0 2px; border-radius:3px; }
+
+/* Hide scrollbar utility */
+.no-scrollbar::-webkit-scrollbar{ display:none; }
+
+/* Buttons icons */
+.icon-btn{
+  width:38px; height:38px; display:inline-flex; align-items:center; justify-content:center;
+  border-radius:.6rem; border:1px solid rgba(212,175,136,.25); transition:.2s;
+}
+.icon-btn:hover{ background: rgba(212,175,136,.1); }
+
+/* Section title */
+.section-title{
+  font-family:'Playfair Display', serif;
+  font-size:1.7rem; font-weight:700;
+}
+
+.divider-gold{
+  height:1px; background:linear-gradient(90deg,transparent,#D4AF88,transparent);
+}
+
+/* Print */
+@media print { .no-print { display:none !important; } }
+</style>
+</head>
+
+<body class="bg-luxe text-grafite-700 dark:text-gelo min-h-screen">
+
+<!-- ============================================================
+     COMMAND PALETTE (Ctrl+K)
+============================================================ -->
+<div id="cmdk" class="hidden fixed inset-0 z-[100] modal-back items-start justify-center pt-24">
+  <div class="glass-strong w-full max-w-xl rounded-2xl shadow-soft border border-gold animate-slide-up">
+    <div class="flex items-center gap-3 px-4 py-3 border-b border-gold">
+      <i data-lucide="search" class="w-5 h-5 text-dourado-400"></i>
+      <input id="cmdkInput" placeholder="Busque processos, clientes, prazos, módulos…"
+             class="bg-transparent w-full outline-none text-base text-grafite-700 dark:text-gelo placeholder:text-grafite-300"/>
+      <kbd class="text-xs px-1.5 py-0.5 rounded border border-gold text-dourado-400">ESC</kbd>
+    </div>
+    <div id="cmdkResults" class="max-h-96 overflow-y-auto p-2"></div>
+  </div>
+</div>
+
+<!-- ============================================================
+     APP LAYOUT — Sidebar + Main
+============================================================ -->
+<div class="flex min-h-screen">
+
+  <!-- ===================== SIDEBAR ===================== -->
+  <aside id="sidebar"
+         class="sidebar-transition fixed lg:relative z-40 w-72 h-screen
+                bg-grafite-600/95 dark:bg-grafite-700/95 backdrop-blur-xl
+                border-r border-dourado-500/20 flex flex-col">
+
+    <!-- Brand -->
+    <div class="p-5 border-b border-dourado-500/20">
+      <div class="flex items-center gap-3">
+        <div class="w-11 h-11 rounded-xl bg-gradient-to-br from-vinho-500 to-vinho-700 grid place-content-center shadow-glow">
+          <span class="font-serif text-dourado-200 text-xl">JB</span>
+        </div>
+        <div class="sb-text">
+          <div class="font-serif text-dourado-200 text-lg leading-tight">Jessica Batalha</div>
+          <div class="text-[11px] tracking-widest uppercase text-dourado-400">Advocacia</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Profile mini -->
+    <div class="px-5 py-3 border-b border-dourado-500/10 sb-text">
+      <div class="flex items-center gap-3">
+        <div class="w-9 h-9 rounded-full bg-gradient-to-br from-dourado-400 to-dourado-600 grid place-content-center text-grafite-700 font-bold text-sm">JB</div>
+        <div class="flex-1 min-w-0">
+          <div class="text-xs text-gelo truncate">Dra. Jessica Batalha</div>
+          <div class="text-[10px] text-dourado-400">OAB/SP 123.456</div>
+        </div>
+        <span class="chip bg-emerald-500/15 text-emerald-300">Online</span>
+      </div>
+    </div>
+
+    <!-- Nav -->
+    <nav class="flex-1 overflow-y-auto px-3 py-4 space-y-1">
+      <div class="text-[10px] uppercase tracking-wider text-dourado-400 px-3 py-1 sb-text">Principal</div>
+      <a class="nav-item active" data-view="dashboard"><i data-lucide="layout-dashboard" class="w-4 h-4"></i><span class="sb-text">Dashboard</span></a>
+      <a class="nav-item" data-view="processos"><i data-lucide="briefcase" class="w-4 h-4"></i><span class="sb-text">Processos</span><span class="sb-text ml-auto chip bg-vinho-500/30 text-dourado-200" id="navProcCount">0</span></a>
+      <a class="nav-item" data-view="prazos"><i data-lucide="calendar-clock" class="w-4 h-4"></i><span class="sb-text">Prazos & Agenda</span></a>
+      <a class="nav-item" data-view="clientes"><i data-lucide="users" class="w-4 h-4"></i><span class="sb-text">Clientes (CRM)</span></a>
+      <a class="nav-item" data-view="financeiro"><i data-lucide="banknote" class="w-4 h-4"></i><span class="sb-text">Financeiro</span></a>
+
+      <div class="text-[10px] uppercase tracking-wider text-dourado-400 px-3 py-1 mt-3 sb-text">Produtividade</div>
+      <a class="nav-item" data-view="documentos"><i data-lucide="file-text" class="w-4 h-4"></i><span class="sb-text">Documentos</span></a>
+      <a class="nav-item" data-view="audiencias"><i data-lucide="gavel" class="w-4 h-4"></i><span class="sb-text">Audiências</span></a>
+      <a class="nav-item" data-view="arquivos"><i data-lucide="folder-open" class="w-4 h-4"></i><span class="sb-text">Central Documental</span></a>
+      <a class="nav-item" data-view="tarefas"><i data-lucide="kanban" class="w-4 h-4"></i><span class="sb-text">Tarefas & Notas</span></a>
+
+      <div class="text-[10px] uppercase tracking-wider text-dourado-400 px-3 py-1 mt-3 sb-text">Inteligência</div>
+      <a class="nav-item" data-view="assistente"><i data-lucide="sparkles" class="w-4 h-4"></i><span class="sb-text">Assistente Jurídico</span></a>
+
+      <div class="text-[10px] uppercase tracking-wider text-dourado-400 px-3 py-1 mt-3 sb-text">Sistema</div>
+      <a class="nav-item" data-view="config"><i data-lucide="settings" class="w-4 h-4"></i><span class="sb-text">Configurações</span></a>
+    </nav>
+
+    <!-- Footer -->
+    <div class="p-3 border-t border-dourado-500/20 space-y-2">
+      <div class="glass rounded-xl p-3 sb-text">
+        <div class="flex items-center justify-between mb-1">
+          <span class="text-[11px] text-dourado-400 uppercase tracking-wider">Plano Premium</span>
+          <i data-lucide="crown" class="w-4 h-4 text-dourado-400"></i>
+        </div>
+        <div class="progress mb-1"><div style="width:78%"></div></div>
+        <div class="text-[10px] text-gelo/70">78% — armazenamento</div>
+      </div>
+      <button id="collapseBtn" class="w-full nav-item justify-center">
+        <i data-lucide="chevrons-left" class="w-4 h-4"></i><span class="sb-text">Recolher</span>
+      </button>
+    </div>
+  </aside>
+
+  <!-- Mobile backdrop -->
+  <div id="mobileBackdrop" class="hidden fixed inset-0 bg-black/50 z-30 lg:hidden"></div>
+
+  <!-- ===================== MAIN ===================== -->
+  <main class="flex-1 min-w-0 flex flex-col">
+
+    <!-- Topbar -->
+    <header class="sticky top-0 z-30 glass-strong border-b border-gold px-4 lg:px-8 py-3 flex items-center gap-3">
+      <button id="mobileMenu" class="icon-btn lg:hidden"><i data-lucide="menu" class="w-5 h-5"></i></button>
+      <div class="hidden md:block">
+        <div class="text-[11px] uppercase tracking-widest text-dourado-500">Painel Jurídico Inteligente</div>
+        <h1 id="viewTitle" class="font-serif text-xl text-grafite-700 dark:text-gelo">Dashboard Executivo</h1>
+      </div>
+
+      <button id="openCmdk" class="ml-auto hidden md:flex items-center gap-2 px-3 py-2 rounded-lg border border-gold text-grafite-500 dark:text-gelo/70 hover:bg-dourado-400/10">
+        <i data-lucide="search" class="w-4 h-4"></i>
+        <span class="text-sm">Busca global</span>
+        <kbd class="text-[10px] px-1 py-0.5 border border-gold rounded">Ctrl K</kbd>
+      </button>
+
+      <button class="icon-btn tooltip" data-tooltip="Notificações">
+        <i data-lucide="bell" class="w-5 h-5"></i>
+        <span class="absolute -top-1 -right-1 w-4 h-4 rounded-full bg-vinho-500 text-[10px] grid place-content-center text-dourado-200">5</span>
+      </button>
+      <button id="themeToggle" class="icon-btn tooltip" data-tooltip="Tema claro/escuro">
+        <i data-lucide="moon" class="w-5 h-5 hidden dark:block"></i>
+        <i data-lucide="sun"  class="w-5 h-5 block dark:hidden"></i>
+      </button>
+      <button class="icon-btn tooltip" data-tooltip="Ajuda">
+        <i data-lucide="help-circle" class="w-5 h-5"></i>
+      </button>
+      <div class="w-9 h-9 rounded-full bg-gradient-to-br from-dourado-400 to-dourado-600 grid place-content-center text-grafite-700 font-bold text-sm">JB</div>
+    </header>
+
+    <!-- Views container -->
+    <div id="viewContainer" class="p-4 lg:p-8 space-y-6 animate-fade-in"></div>
+
+  </main>
+</div>
+
+<!-- ============================================================
+     MODAL CONTAINER
+============================================================ -->
+<div id="modalRoot" class="hidden fixed inset-0 z-[90] modal-back grid place-items-center p-4">
+  <div id="modalBox" class="glass-strong border border-gold rounded-2xl w-full max-w-4xl max-h-[90vh] overflow-hidden shadow-soft animate-slide-up flex flex-col">
+    <div class="flex items-center justify-between px-6 py-4 border-b border-gold">
+      <h3 id="modalTitle" class="font-serif text-xl text-grafite-700 dark:text-gelo">Título</h3>
+      <button id="modalClose" class="icon-btn"><i data-lucide="x" class="w-5 h-5"></i></button>
+    </div>
+    <div id="modalBody" class="overflow-y-auto p-6 flex-1"></div>
+    <div id="modalFooter" class="px-6 py-3 border-t border-gold flex items-center justify-end gap-2"></div>
+  </div>
+</div>
+
+<!-- Toasts -->
+<div id="toasts"></div>
+
+<script>
+/* ==========================================================================
+   ===== UTILS GLOBAIS =====
+   ========================================================================== */
+const $  = (s, p=document) => p.querySelector(s);
+const $$ = (s, p=document) => [...p.querySelectorAll(s)];
+const uid = () => 'id_' + Math.random().toString(36).slice(2,9);
+const fmtBRL = v => (v||0).toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
+const fmtDate = (d) => {
+  if(!d) return '—';
+  const dt = (d instanceof Date) ? d : new Date(d);
+  return dt.toLocaleDateString('pt-BR');
+};
+const diffDays = (d) => {
+  if(!d) return null;
+  const target = new Date(d); target.setHours(0,0,0,0);
+  const today = new Date(); today.setHours(0,0,0,0);
+  return Math.round((target - today) / 86400000);
+};
+const toast = (msg, type='info') => {
+  const icons = { info:'info', success:'check-circle', warn:'alert-triangle', error:'x-circle' };
+  const colors = { info:'#D4AF88', success:'#10b981', warn:'#f59e0b', error:'#ef4444' };
+  const t = document.createElement('div');
+  t.className = 'toast animate-slide-up';
+  t.style.borderLeftColor = colors[type];
+  t.innerHTML = `<i data-lucide="${icons[type]}" style="color:${colors[type]}" class="w-4 h-4"></i><span class="text-sm">${msg}</span>`;
+  $('#toasts').appendChild(t);
+  lucide.createIcons();
+  setTimeout(()=>{ t.style.opacity='0'; t.style.transform='translateX(20px)'; t.style.transition='.3s'; setTimeout(()=>t.remove(),300); }, 3000);
+};
+
+/* ==========================================================================
+   ===== STATE & STORAGE =====
+   ========================================================================== */
+const STORAGE_KEY = 'jb_advocacia_v1';
+
+const seedData = () => ({
+  user: { name:'Jessica Batalha', oab:'OAB/SP 123.456', email:'jessica@batalha.adv.br' },
+  prefs: { theme:'dark', sidebar:'open' },
+  processos: [
+    { id:uid(), numero:'1001234-56.2024.8.26.0100', cliente:'Marina Silva Oliveira', area:'Trabalhista', tribunal:'TRT 2ª Região', vara:'5ª Vara do Trabalho de SP', comarca:'São Paulo/SP', fase:'Instrução', risco:'Médio', prioridade:'Alta', valor:85000, fav:true, status:'Ativo', criado:'2024-08-12', proxAud:'2026-06-15', resumo:'Reclamação trabalhista por verbas rescisórias e horas extras.', partes:{ autor:'Marina Silva Oliveira', reu:'Indústria ABC Ltda.' }, andamentos:[
+        { data:'2026-05-10', descricao:'Juntada de petição da parte contrária' },
+        { data:'2026-04-22', descricao:'Audiência de conciliação realizada — sem acordo' },
+        { data:'2026-03-15', descricao:'Designação de audiência de instrução' }
+      ]
+    },
+    { id:uid(), numero:'5005678-21.2024.4.03.6100', cliente:'Construtora Horizonte S/A', area:'Tributário', tribunal:'TRF 3ª Região', vara:'2ª Vara Federal', comarca:'São Paulo/SP', fase:'Recurso', risco:'Alto', prioridade:'Alta', valor:1240000, fav:true, status:'Ativo', criado:'2024-02-04', proxAud:'2026-06-03', resumo:'Mandado de Segurança contra exigência tributária indevida.', partes:{ autor:'Construtora Horizonte S/A', reu:'União Federal' }, andamentos:[
+        { data:'2026-05-22', descricao:'Apresentadas contrarrazões' },
+        { data:'2026-05-05', descricao:'Interposição de Apelação' }
+      ]
+    },
+    { id:uid(), numero:'2007890-12.2025.8.26.0224', cliente:'Eduardo Almeida Costa', area:'Família', tribunal:'TJSP', vara:'4ª Vara da Família', comarca:'Guarulhos/SP', fase:'Inicial', risco:'Baixo', prioridade:'Média', valor:25000, fav:false, status:'Ativo', criado:'2025-09-30', proxAud:'2026-06-09', resumo:'Ação de divórcio consensual com partilha.', partes:{ autor:'Eduardo Almeida Costa', reu:'Cônjuge' }, andamentos:[
+        { data:'2026-05-18', descricao:'Petição inicial protocolada' }
+      ]
+    },
+    { id:uid(), numero:'3004321-78.2023.8.26.0100', cliente:'Bistrô La Maison Ltda.', area:'Empresarial', tribunal:'TJSP', vara:'1ª Vara Empresarial', comarca:'São Paulo/SP', fase:'Sentença', risco:'Médio', prioridade:'Média', valor:340000, fav:false, status:'Ativo', criado:'2023-11-14', proxAud:'2026-06-25', resumo:'Ação de cobrança contra ex-sócio.', partes:{ autor:'Bistrô La Maison Ltda.', reu:'Ex-Sócio' }, andamentos:[
+        { data:'2026-04-30', descricao:'Sentença favorável publicada' }
+      ]
+    },
+    { id:uid(), numero:'4001122-34.2025.8.26.0100', cliente:'Roberta Mendes Carvalho', area:'Cível', tribunal:'TJSP', vara:'12ª Vara Cível Central', comarca:'São Paulo/SP', fase:'Citação', risco:'Baixo', prioridade:'Baixa', valor:18500, fav:false, status:'Ativo', criado:'2025-12-02', proxAud:null, resumo:'Reparação de danos morais por inscrição indevida.', partes:{ autor:'Roberta Mendes Carvalho', reu:'Banco XYZ' }, andamentos:[
+        { data:'2026-05-20', descricao:'Citação realizada' }
+      ]
+    },
+    { id:uid(), numero:'5009988-77.2024.8.26.0224', cliente:'Indústria Petalas Ltda.', area:'Trabalhista', tribunal:'TRT 2ª Região', vara:'11ª Vara do Trabalho', comarca:'Guarulhos/SP', fase:'Execução', risco:'Alto', prioridade:'Alta', valor:550000, fav:true, status:'Ativo', criado:'2024-05-12', proxAud:'2026-07-02', resumo:'Execução trabalhista coletiva.', partes:{ autor:'Sindicato dos Metalúrgicos', reu:'Indústria Petalas Ltda.' }, andamentos:[
+        { data:'2026-05-26', descricao:'Penhora online deferida' }
+      ]
+    },
+    { id:uid(), numero:'6004455-90.2025.8.26.0100', cliente:'Ana Paula Rezende', area:'Consumidor', tribunal:'JEC SP', vara:'5º Juizado Especial Cível', comarca:'São Paulo/SP', fase:'Conciliação', risco:'Baixo', prioridade:'Média', valor:9800, fav:false, status:'Ativo', criado:'2025-10-18', proxAud:'2026-06-11', resumo:'Defeito em produto, devolução não atendida.', partes:{ autor:'Ana Paula Rezende', reu:'Loja Virtual MN' }, andamentos:[]
+    },
+    { id:uid(), numero:'7008866-12.2023.8.26.0100', cliente:'Fernando Castro Neves', area:'Criminal', tribunal:'TJSP', vara:'2ª Vara Criminal', comarca:'São Paulo/SP', fase:'Julgamento', risco:'Alto', prioridade:'Alta', valor:0, fav:true, status:'Ativo', criado:'2023-08-22', proxAud:'2026-06-08', resumo:'Defesa em ação penal por estelionato.', partes:{ autor:'Ministério Público', reu:'Fernando Castro Neves' }, andamentos:[
+        { data:'2026-05-15', descricao:'Memoriais finais apresentados' }
+      ]
+    },
+    { id:uid(), numero:'8003311-44.2025.8.26.0224', cliente:'Clínica Vidaplena Ltda.', area:'Empresarial', tribunal:'TJSP', vara:'3ª Vara Empresarial', comarca:'Guarulhos/SP', fase:'Inicial', risco:'Médio', prioridade:'Média', valor:120000, fav:false, status:'Ativo', criado:'2025-11-05', proxAud:null, resumo:'Revisão contratual com fornecedor.', partes:{ autor:'Clínica Vidaplena Ltda.', reu:'Fornecedor Tech' }, andamentos:[]
+    },
+    { id:uid(), numero:'9002277-65.2022.8.26.0100', cliente:'Patricia Lima Souza', area:'Família', tribunal:'TJSP', vara:'6ª Vara da Família', comarca:'São Paulo/SP', fase:'Arquivado', risco:'Baixo', prioridade:'Baixa', valor:15000, fav:false, status:'Arquivado', criado:'2022-07-19', proxAud:null, resumo:'Pensão alimentícia — resolvido.', partes:{ autor:'Patricia Lima Souza', reu:'Ex-cônjuge' }, andamentos:[]
+    }
+  ],
+  clientes: [
+    { id:uid(), nome:'Marina Silva Oliveira', tipo:'PF', doc:'123.456.789-00', email:'marina@email.com', tel:'(11) 99876-5432', tags:['VIP','Trabalhista'], status:'Ativo', desde:'2024-08-01', notas:'Cliente recorrente. Pontual nos pagamentos.' },
+    { id:uid(), nome:'Construtora Horizonte S/A', tipo:'PJ', doc:'12.345.678/0001-99', email:'juridico@horizonte.com.br', tel:'(11) 4002-8922', tags:['Premium','Tributário'], status:'Ativo', desde:'2024-01-15', notas:'Grupo empresarial — operação complexa.' },
+    { id:uid(), nome:'Eduardo Almeida Costa', tipo:'PF', doc:'234.567.890-11', email:'eduardo.costa@email.com', tel:'(11) 98765-4321', tags:['Família'], status:'Ativo', desde:'2025-09-25', notas:'Caso sensível — manter contato semanal.' },
+    { id:uid(), nome:'Bistrô La Maison Ltda.', tipo:'PJ', doc:'23.456.789/0001-88', email:'contato@lamaison.com.br', tel:'(11) 3030-2020', tags:['Empresarial'], status:'Ativo', desde:'2023-11-10', notas:'' },
+    { id:uid(), nome:'Roberta Mendes Carvalho', tipo:'PF', doc:'345.678.901-22', email:'roberta@email.com', tel:'(11) 97654-3210', tags:['Cível'], status:'Ativo', desde:'2025-12-01', notas:'' },
+    { id:uid(), nome:'Indústria Petalas Ltda.', tipo:'PJ', doc:'34.567.890/0001-77', email:'rh@petalas.com.br', tel:'(11) 4444-5555', tags:['Trabalhista','Alta exposição'], status:'Ativo', desde:'2024-05-01', notas:'Ação coletiva.' },
+    { id:uid(), nome:'Ana Paula Rezende', tipo:'PF', doc:'456.789.012-33', email:'ana@email.com', tel:'(11) 96543-2109', tags:['Consumidor'], status:'Ativo', desde:'2025-10-15', notas:'' },
+    { id:uid(), nome:'Fernando Castro Neves', tipo:'PF', doc:'567.890.123-44', email:'fernando@email.com', tel:'(11) 95432-1098', tags:['Criminal','Confidencial'], status:'Ativo', desde:'2023-08-15', notas:'Sigilo absoluto.' }
+  ],
+  prazos: [
+    { id:uid(), titulo:'Apresentar contestação', processoNumero:'4001122-34.2025.8.26.0100', data: new Date(Date.now()+ 2*86400000).toISOString().slice(0,10), tipo:'Prazo Processual', concluido:false, prioridade:'Alta' },
+    { id:uid(), titulo:'Tréplica',                 processoNumero:'2007890-12.2025.8.26.0224', data: new Date(Date.now()+ 5*86400000).toISOString().slice(0,10), tipo:'Prazo Processual', concluido:false, prioridade:'Média' },
+    { id:uid(), titulo:'Memoriais finais',         processoNumero:'7008866-12.2023.8.26.0100', data: new Date(Date.now()+ 9*86400000).toISOString().slice(0,10), tipo:'Prazo Processual', concluido:false, prioridade:'Alta' },
+    { id:uid(), titulo:'Reunião com cliente',      processoNumero:'1001234-56.2024.8.26.0100', data: new Date(Date.now()+ 1*86400000).toISOString().slice(0,10), tipo:'Reunião',          concluido:false, prioridade:'Média' },
+    { id:uid(), titulo:'Recurso especial',         processoNumero:'5005678-21.2024.4.03.6100', data: new Date(Date.now()+15*86400000).toISOString().slice(0,10), tipo:'Prazo Processual', concluido:false, prioridade:'Alta' },
+    { id:uid(), titulo:'Embargos de declaração',   processoNumero:'3004321-78.2023.8.26.0100', data: new Date(Date.now()+ 4*86400000).toISOString().slice(0,10), tipo:'Prazo Processual', concluido:false, prioridade:'Média' }
+  ],
+  honorarios: [
+    { id:uid(), cliente:'Marina Silva Oliveira',     processoNumero:'1001234-56.2024.8.26.0100', tipo:'Êxito',  valor:8500, vencimento:'2026-06-10', status:'A Receber' },
+    { id:uid(), cliente:'Construtora Horizonte S/A', processoNumero:'5005678-21.2024.4.03.6100', tipo:'Fixo',   valor:35000, vencimento:'2026-06-05', status:'A Receber' },
+    { id:uid(), cliente:'Eduardo Almeida Costa',     processoNumero:'2007890-12.2025.8.26.0224', tipo:'Fixo',   valor:5000,  vencimento:'2026-05-28', status:'Recebido' },
+    { id:uid(), cliente:'Bistrô La Maison Ltda.',    processoNumero:'3004321-78.2023.8.26.0100', tipo:'Êxito',  valor:34000, vencimento:'2026-07-15', status:'A Receber' },
+    { id:uid(), cliente:'Fernando Castro Neves',     processoNumero:'7008866-12.2023.8.26.0100', tipo:'Hora',   valor:12500, vencimento:'2026-06-01', status:'Atrasado' },
+    { id:uid(), cliente:'Indústria Petalas Ltda.',   processoNumero:'5009988-77.2024.8.26.0224', tipo:'Fixo',   valor:25000, vencimento:'2026-05-20', status:'Recebido' }
+  ],
+  despesas: [
+    { id:uid(), descricao:'Custas judiciais',      categoria:'Custas',     valor:1850, data:'2026-05-10', status:'Pago' },
+    { id:uid(), descricao:'Assinatura JusBrasil',  categoria:'Software',   valor:299,  data:'2026-05-15', status:'Pago' },
+    { id:uid(), descricao:'Aluguel escritório',    categoria:'Infraestrutura', valor:4800, data:'2026-05-05', status:'Pago' },
+    { id:uid(), descricao:'Salário estagiária',    categoria:'Pessoal',    valor:2200, data:'2026-05-05', status:'Pago' }
+  ],
+  audiencias: [
+    { id:uid(), titulo:'Audiência de Instrução — Marina Silva',     processoNumero:'1001234-56.2024.8.26.0100', data:'2026-06-15T10:00', local:'5ª Vara do Trabalho de SP', link:'https://teams.microsoft.com/x', testemunhas:['João Pereira','Carla Mendes'], checklist:[ {t:'Preparar quesitos',d:true},{t:'Confirmar testemunhas',d:false},{t:'Imprimir documentos',d:false} ] },
+    { id:uid(), titulo:'Audiência de Conciliação — Ana Paula',      processoNumero:'6004455-90.2025.8.26.0100', data:'2026-06-11T14:30', local:'JEC SP — Sala 12', link:'', testemunhas:[], checklist:[ {t:'Proposta de acordo',d:false} ] },
+    { id:uid(), titulo:'Julgamento — Fernando Castro',              processoNumero:'7008866-12.2023.8.26.0100', data:'2026-06-08T09:00', local:'2ª Vara Criminal', link:'', testemunhas:['Test. 1','Test. 2','Test. 3'], checklist:[ {t:'Memoriais entregues',d:true},{t:'Preparar sustentação oral',d:false} ] }
+  ],
+  arquivos: [
+    { id:uid(), nome:'Procuração - Marina.pdf',  tamanho:'320 KB', cliente:'Marina Silva Oliveira', processoNumero:'1001234-56.2024.8.26.0100', tipo:'PDF', data:'2026-04-12' },
+    { id:uid(), nome:'Contrato Honorários - Horizonte.pdf', tamanho:'480 KB', cliente:'Construtora Horizonte S/A', processoNumero:'5005678-21.2024.4.03.6100', tipo:'PDF', data:'2026-01-22' },
+    { id:uid(), nome:'Comprovantes Pagamento.zip', tamanho:'2.1 MB', cliente:'Bistrô La Maison Ltda.', processoNumero:'3004321-78.2023.8.26.0100', tipo:'ZIP', data:'2026-03-04' },
+    { id:uid(), nome:'Laudo Pericial.pdf', tamanho:'1.5 MB', cliente:'Indústria Petalas Ltda.', processoNumero:'5009988-77.2024.8.26.0224', tipo:'PDF', data:'2026-05-08' }
+  ],
+  tarefas: [
+    { id:uid(), titulo:'Estudar jurisprudência STJ',  coluna:'todo', prioridade:'Média', tags:['Estudo'] },
+    { id:uid(), titulo:'Ligar para perito',           coluna:'todo', prioridade:'Alta', tags:['Urgente'] },
+    { id:uid(), titulo:'Revisar minuta de contestação', coluna:'doing', prioridade:'Alta', tags:['Revisão'] },
+    { id:uid(), titulo:'Atualizar planilha financeira', coluna:'doing', prioridade:'Baixa', tags:[] },
+    { id:uid(), titulo:'Enviar parecer ao cliente',     coluna:'done', prioridade:'Média', tags:[] }
+  ],
+  notas: [
+    { id:uid(), titulo:'Tese — Repetição de indébito', conteudo:'Verificar tese fixada no Tema 1099 do STJ.', cor:'vinho', data:'2026-05-20' },
+    { id:uid(), titulo:'Contato útil',                 conteudo:'Perito Dr. André — (11) 98888-7777',         cor:'royal', data:'2026-05-22' }
+  ]
+});
+
+let state = JSON.parse(localStorage.getItem(STORAGE_KEY) || 'null') || seedData();
+const persist = () => localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+
+/* ==========================================================================
+   ===== ROUTER / VIEW MANAGER =====
+   ========================================================================== */
+const views = {};
+let currentView = 'dashboard';
+
+const navigate = (view) => {
+  currentView = view;
+  $$('.nav-item').forEach(n => n.classList.toggle('active', n.dataset.view === view));
+  const titles = {
+    dashboard:'Dashboard Executivo', processos:'Gestão Processual', prazos:'Central de Prazos e Agenda',
+    clientes:'CRM de Clientes', financeiro:'Módulo Financeiro', documentos:'Geração de Documentos',
+    audiencias:'Central de Audiências', arquivos:'Central Documental', tarefas:'Tarefas e Anotações',
+    assistente:'Assistente Jurídico Inteligente', config:'Configurações e Administração'
+  };
+  $('#viewTitle').textContent = titles[view] || '';
+  $('#viewContainer').innerHTML = (views[view] || (()=>'<div>Em construção</div>'))();
+  lucide.createIcons();
+  // chamar bindings específicos
+  if(views[view+'_after']) views[view+'_after']();
+  // close mobile sidebar
+  if(window.innerWidth < 1024) $('#sidebar').classList.add('collapsed-mobile');
+  $('#mobileBackdrop').classList.add('hidden');
+};
+
+/* ==========================================================================
+   ===== DASHBOARD =====
+   ========================================================================== */
+views.dashboard = () => {
+  const ativos = state.processos.filter(p => p.status==='Ativo').length;
+  const urgentes = state.prazos.filter(p => !p.concluido && diffDays(p.data) <= 7).length;
+  const pendente = state.honorarios.filter(h => h.status!=='Recebido').reduce((s,h)=>s+h.valor,0);
+  const recebido = state.honorarios.filter(h => h.status==='Recebido').reduce((s,h)=>s+h.valor,0);
+  const proximos = state.prazos.filter(p => !p.concluido).sort((a,b)=>new Date(a.data)-new Date(b.data)).slice(0,5);
+  const movs = state.processos.flatMap(p=>p.andamentos.map(a=>({...a, proc:p.numero, cliente:p.cliente})))
+                              .sort((a,b)=>new Date(b.data)-new Date(a.data)).slice(0,6);
+
+  return `
+  <!-- Hero saudação -->
+  <section class="glass rounded-2xl p-6 lg:p-8 border border-gold relative overflow-hidden animate-slide-up">
+    <div class="absolute -top-12 -right-12 w-60 h-60 rounded-full bg-vinho-500/20 blur-3xl"></div>
+    <div class="absolute -bottom-12 -left-12 w-60 h-60 rounded-full bg-dourado-400/15 blur-3xl"></div>
+    <div class="relative flex flex-col lg:flex-row items-start lg:items-center gap-6 justify-between">
+      <div>
+        <div class="text-xs uppercase tracking-[.3em] text-dourado-500 mb-2">${new Date().toLocaleDateString('pt-BR',{weekday:'long', day:'2-digit', month:'long', year:'numeric'})}</div>
+        <h2 class="font-serif text-3xl lg:text-4xl"><span class="text-gold-grad">Bem-vinda,</span> Dra. Jessica</h2>
+        <p class="mt-2 text-grafite-400 dark:text-gelo/70 max-w-xl">Você tem <b class="text-vinho-400">${urgentes} prazos críticos</b> esta semana e <b>${ativos} processos ativos</b>. Vamos começar o dia com clareza.</p>
+      </div>
+      <div class="flex flex-wrap gap-2">
+        <button onclick="openProcessoModal()" class="btn-primary px-4 py-2 rounded-xl flex items-center gap-2"><i data-lucide="plus" class="w-4 h-4"></i> Novo Processo</button>
+        <button onclick="navigate('prazos')" class="btn-gold px-4 py-2 rounded-xl flex items-center gap-2"><i data-lucide="calendar-clock" class="w-4 h-4"></i> Ver Agenda</button>
+        <button onclick="navigate('documentos')" class="btn-ghost px-4 py-2 rounded-xl flex items-center gap-2"><i data-lucide="file-text" class="w-4 h-4"></i> Gerar Documento</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- KPIs -->
+  <section class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
+    ${kpiCard('briefcase','Processos Ativos', ativos, '+2 este mês','vinho')}
+    ${kpiCard('alert-triangle','Prazos Urgentes', urgentes, 'próximos 7 dias','dourado')}
+    ${kpiCard('wallet','Honorários Pendentes', fmtBRL(pendente), state.honorarios.filter(h=>h.status==='Atrasado').length+' atrasados','royal')}
+    ${kpiCard('trending-up','Receita do Mês', fmtBRL(recebido), '+12,4% vs anterior','emerald')}
+  </section>
+
+  <!-- Charts row -->
+  <section class="grid grid-cols-1 xl:grid-cols-3 gap-4">
+    <div class="glass rounded-2xl p-5 border border-gold xl:col-span-2">
+      <div class="flex items-center justify-between mb-2">
+        <div>
+          <h3 class="font-serif text-lg">Evolução Mensal de Receita</h3>
+          <p class="text-xs text-grafite-400 dark:text-gelo/60">Honorários recebidos vs. despesas</p>
+        </div>
+        <span class="chip bg-dourado-400/15 text-dourado-500">2026</span>
+      </div>
+      <canvas id="chartReceita" height="120"></canvas>
+    </div>
+    <div class="glass rounded-2xl p-5 border border-gold">
+      <h3 class="font-serif text-lg mb-2">Distribuição por Área</h3>
+      <canvas id="chartArea" height="180"></canvas>
+    </div>
+  </section>
+
+  <!-- Próximos prazos + Movimentações -->
+  <section class="grid grid-cols-1 xl:grid-cols-2 gap-4">
+    <div class="glass rounded-2xl p-5 border border-gold">
+      <div class="flex items-center justify-between mb-3">
+        <h3 class="font-serif text-lg flex items-center gap-2"><i data-lucide="calendar-clock" class="w-4 h-4 text-dourado-500"></i> Próximos Prazos</h3>
+        <button onclick="navigate('prazos')" class="text-xs text-dourado-500 hover:underline">Ver todos →</button>
+      </div>
+      <ul class="space-y-2">
+        ${proximos.map(p => {
+          const d = diffDays(p.data);
+          const col = d<=2 ? 'bg-red-500/15 text-red-400 border-red-500/30'
+                    : d<=7 ? 'bg-amber-500/15 text-amber-400 border-amber-500/30'
+                    : 'bg-emerald-500/15 text-emerald-400 border-emerald-500/30';
+          return `<li class="flex items-center gap-3 p-3 rounded-xl border ${col}">
+            <div class="w-10 h-10 rounded-lg bg-grafite-700/30 grid place-content-center font-bold">${d}<span class="text-[10px]">d</span></div>
+            <div class="flex-1 min-w-0">
+              <div class="font-medium truncate">${p.titulo}</div>
+              <div class="text-[11px] opacity-80 truncate">${p.processoNumero} · ${p.tipo}</div>
+            </div>
+            <span class="chip border ${col}">${fmtDate(p.data)}</span>
+          </li>`;
+        }).join('') || `<li class="text-sm opacity-60">Nenhum prazo cadastrado.</li>`}
+      </ul>
+    </div>
+
+    <div class="glass rounded-2xl p-5 border border-gold">
+      <div class="flex items-center justify-between mb-3">
+        <h3 class="font-serif text-lg flex items-center gap-2"><i data-lucide="activity" class="w-4 h-4 text-dourado-500"></i> Movimentações Recentes</h3>
+        <button onclick="navigate('processos')" class="text-xs text-dourado-500 hover:underline">Processos →</button>
+      </div>
+      <ol class="relative pl-5 space-y-3 before:absolute before:left-1 before:top-1 before:bottom-1 before:w-px before:bg-dourado-500/30">
+        ${movs.map(m => `
+          <li class="relative">
+            <span class="absolute -left-[14px] top-1 w-2.5 h-2.5 rounded-full bg-dourado-400 ring-4 ring-dourado-400/15"></span>
+            <div class="text-[11px] text-dourado-500">${fmtDate(m.data)} · ${m.cliente}</div>
+            <div class="text-sm">${m.descricao}</div>
+            <div class="text-[11px] opacity-60">${m.proc}</div>
+          </li>`).join('')}
+      </ol>
+    </div>
+  </section>
+
+  <!-- Produtividade + Alertas -->
+  <section class="grid grid-cols-1 xl:grid-cols-3 gap-4">
+    <div class="glass rounded-2xl p-5 border border-gold xl:col-span-2">
+      <h3 class="font-serif text-lg mb-2">Produtividade Semanal</h3>
+      <canvas id="chartProd" height="120"></canvas>
+    </div>
+    <div class="glass rounded-2xl p-5 border border-gold">
+      <h3 class="font-serif text-lg mb-3 flex items-center gap-2"><i data-lucide="bell" class="w-4 h-4 text-dourado-500"></i> Alertas</h3>
+      <ul class="space-y-2 text-sm">
+        <li class="flex gap-2 items-start"><i data-lucide="alert-triangle" class="w-4 h-4 text-amber-400 mt-0.5"></i>Honorário atrasado: Fernando Castro</li>
+        <li class="flex gap-2 items-start"><i data-lucide="gavel" class="w-4 h-4 text-vinho-300 mt-0.5"></i>Audiência amanhã: Eduardo Almeida</li>
+        <li class="flex gap-2 items-start"><i data-lucide="file-text" class="w-4 h-4 text-dourado-400 mt-0.5"></i>3 minutas aguardando revisão</li>
+        <li class="flex gap-2 items-start"><i data-lucide="users" class="w-4 h-4 text-royal-300 mt-0.5"></i>Cliente novo aguardando contato</li>
+      </ul>
+    </div>
+  </section>
+  `;
+};
+
+function kpiCard(icon, label, value, sub, color){
+  const palette = {
+    vinho:'from-vinho-500 to-vinho-700',
+    dourado:'from-dourado-400 to-dourado-600',
+    royal:'from-royal-500 to-royal-700',
+    emerald:'from-emerald-500 to-emerald-700'
+  }[color] || 'from-grafite-500 to-grafite-700';
+  return `
+    <div class="kpi-card glass rounded-2xl p-5 border border-gold relative overflow-hidden">
+      <div class="absolute -top-8 -right-8 w-24 h-24 rounded-full bg-gradient-to-br ${palette} opacity-30 blur-2xl"></div>
+      <div class="flex items-center justify-between">
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-br ${palette} grid place-content-center text-white shadow-soft">
+          <i data-lucide="${icon}" class="w-5 h-5"></i>
+        </div>
+        <span class="chip bg-dourado-400/15 text-dourado-500">${sub}</span>
+      </div>
+      <div class="mt-3 text-xs uppercase tracking-widest opacity-70">${label}</div>
+      <div class="font-serif text-2xl mt-1">${value}</div>
+    </div>`;
+}
+
+views.dashboard_after = () => {
+  // Receita chart
+  const months = ['Jan','Fev','Mar','Abr','Mai','Jun'];
+  const rec = [42000, 38000, 51000, 47000, 59000, 64000];
+  const desp = [12000, 14500, 13000, 15800, 16400, 17200];
+  new Chart($('#chartReceita'), {
+    type:'line',
+    data:{ labels:months, datasets:[
+      { label:'Receita', data:rec, borderColor:'#D4AF88', backgroundColor:'rgba(212,175,136,.18)', fill:true, tension:.35, borderWidth:2 },
+      { label:'Despesas', data:desp, borderColor:'#4A1D2F', backgroundColor:'rgba(74,29,47,.18)', fill:true, tension:.35, borderWidth:2 }
+    ]},
+    options:{ responsive:true, plugins:{ legend:{ labels:{ color:'#9CA3AF' } } },
+      scales:{ x:{ ticks:{ color:'#9CA3AF' }, grid:{ color:'rgba(212,175,136,.08)' } },
+               y:{ ticks:{ color:'#9CA3AF', callback:v=>'R$'+(v/1000)+'k' }, grid:{ color:'rgba(212,175,136,.08)' } } }
+    }
+  });
+
+  // Distribuição por área
+  const areas = {};
+  state.processos.forEach(p=>{ if(p.status==='Ativo') areas[p.area] = (areas[p.area]||0)+1; });
+  new Chart($('#chartArea'), {
+    type:'doughnut',
+    data:{ labels:Object.keys(areas), datasets:[{ data:Object.values(areas),
+      backgroundColor:['#4A1D2F','#D4AF88','#1E3A8A','#8A3A57','#B98C5E','#172E6E','#C57E96'] }] },
+    options:{ plugins:{ legend:{ position:'bottom', labels:{ color:'#9CA3AF', boxWidth:10 } } }, cutout:'62%' }
+  });
+
+  // Produtividade
+  new Chart($('#chartProd'),{
+    type:'bar',
+    data:{ labels:['Seg','Ter','Qua','Qui','Sex','Sáb'], datasets:[
+      { label:'Petições', data:[3,5,2,4,6,1], backgroundColor:'#4A1D2F' },
+      { label:'Audiências', data:[1,0,2,1,0,0], backgroundColor:'#D4AF88' },
+      { label:'Reuniões', data:[2,3,1,2,3,0], backgroundColor:'#1E3A8A' }
+    ] },
+    options:{ plugins:{ legend:{ labels:{ color:'#9CA3AF' } } },
+      scales:{ x:{ ticks:{ color:'#9CA3AF' }, grid:{ display:false } },
+               y:{ ticks:{ color:'#9CA3AF' }, grid:{ color:'rgba(212,175,136,.08)' } } } }
+  });
+};
+
+/* ==========================================================================
+   ===== PROCESSOS =====
+   ========================================================================== */
+let procFilters = { search:'', area:'', status:'Ativo', fase:'', sort:'criado_desc', page:1, perPage:6 };
+
+views.processos = () => {
+  return `
+  <section class="glass rounded-2xl p-5 border border-gold animate-slide-up">
+    <div class="flex flex-wrap items-end gap-3">
+      <div class="flex-1 min-w-[260px]">
+        <label class="label">Buscar</label>
+        <div class="relative">
+          <i data-lucide="search" class="w-4 h-4 absolute left-3 top-3 text-dourado-500"></i>
+          <input id="procSearch" placeholder="Número, cliente, partes…" class="input pl-9" value="${procFilters.search}">
+        </div>
+      </div>
+      <div>
+        <label class="label">Área</label>
+        <select id="procArea" class="input">
+          <option value="">Todas</option>
+          ${['Trabalhista','Tributário','Família','Empresarial','Cível','Consumidor','Criminal'].map(a=>`<option ${procFilters.area===a?'selected':''}>${a}</option>`).join('')}
+        </select>
+      </div>
+      <div>
+        <label class="label">Status</label>
+        <select id="procStatus" class="input">
+          <option value="">Todos</option>
+          ${['Ativo','Arquivado'].map(s=>`<option ${procFilters.status===s?'selected':''}>${s}</option>`).join('')}
+        </select>
+      </div>
+      <div>
+        <label class="label">Fase</label>
+        <select id="procFase" class="input">
+          <option value="">Todas</option>
+          ${['Inicial','Citação','Conciliação','Instrução','Sentença','Recurso','Execução','Julgamento','Arquivado'].map(f=>`<option ${procFilters.fase===f?'selected':''}>${f}</option>`).join('')}
+        </select>
+      </div>
+      <div>
+        <label class="label">Ordenar</label>
+        <select id="procSort" class="input">
+          <option value="criado_desc" ${procFilters.sort==='criado_desc'?'selected':''}>Mais recentes</option>
+          <option value="criado_asc"  ${procFilters.sort==='criado_asc'?'selected':''}>Mais antigos</option>
+          <option value="valor_desc"  ${procFilters.sort==='valor_desc'?'selected':''}>Maior valor</option>
+          <option value="cliente_asc" ${procFilters.sort==='cliente_asc'?'selected':''}>Cliente A-Z</option>
+        </select>
+      </div>
+      <div class="flex gap-2 ml-auto">
+        <button onclick="exportProcessosCSV()" class="btn-ghost px-3 py-2 rounded-lg flex items-center gap-2 text-sm"><i data-lucide="download" class="w-4 h-4"></i>CSV</button>
+        <button onclick="openProcessoModal()" class="btn-primary px-3 py-2 rounded-lg flex items-center gap-2 text-sm"><i data-lucide="plus" class="w-4 h-4"></i>Novo</button>
+      </div>
+    </div>
+  </section>
+
+  <section class="glass rounded-2xl border border-gold overflow-hidden">
+    <div class="overflow-x-auto">
+      <table class="tbl w-full">
+        <thead class="bg-grafite-50/60 dark:bg-grafite-700/30">
+          <tr>
+            <th><i data-lucide="star" class="w-3.5 h-3.5"></i></th>
+            <th>Número CNJ</th><th>Cliente</th><th>Área</th><th>Fase</th>
+            <th>Risco</th><th>Valor</th><th>Prox. Audiência</th><th>Status</th><th></th>
+          </tr>
+        </thead>
+        <tbody id="procTbody"></tbody>
+      </table>
+    </div>
+    <div id="procPager" class="flex items-center justify-between p-3 border-t border-gold text-sm"></div>
+  </section>
+  `;
+};
+
+views.processos_after = () => {
+  ['procSearch','procArea','procStatus','procFase','procSort'].forEach(id=>{
+    $('#'+id).addEventListener('input', e => {
+      procFilters[id.replace('proc','').toLowerCase()] = e.target.value;
+      procFilters.search = $('#procSearch').value;
+      procFilters.page = 1;
+      renderProcessos();
+    });
+  });
+  renderProcessos();
+};
+
+function getProcessos(){
+  let arr = [...state.processos];
+  if(procFilters.status) arr = arr.filter(p=>p.status===procFilters.status);
+  if(procFilters.area)   arr = arr.filter(p=>p.area===procFilters.area);
+  if(procFilters.fase)   arr = arr.filter(p=>p.fase===procFilters.fase);
+  if(procFilters.search){
+    const q = procFilters.search.toLowerCase();
+    arr = arr.filter(p => [p.numero,p.cliente,p.partes?.autor,p.partes?.reu,p.resumo].join(' ').toLowerCase().includes(q));
+  }
+  arr.sort((a,b)=>{
+    if(procFilters.sort==='criado_desc') return new Date(b.criado)-new Date(a.criado);
+    if(procFilters.sort==='criado_asc')  return new Date(a.criado)-new Date(b.criado);
+    if(procFilters.sort==='valor_desc')  return b.valor-a.valor;
+    if(procFilters.sort==='cliente_asc') return a.cliente.localeCompare(b.cliente);
+  });
+  return arr;
+}
+
+function renderProcessos(){
+  const data = getProcessos();
+  const start = (procFilters.page-1)*procFilters.perPage;
+  const slice = data.slice(start, start+procFilters.perPage);
+  const totalPages = Math.max(1, Math.ceil(data.length/procFilters.perPage));
+  const riskColors = { Baixo:'bg-emerald-500/15 text-emerald-400', Médio:'bg-amber-500/15 text-amber-400', Alto:'bg-red-500/15 text-red-400' };
+  const phaseColors = { Inicial:'bg-royal-500/15 text-royal-300', Citação:'bg-royal-500/15 text-royal-300',
+    Conciliação:'bg-dourado-400/15 text-dourado-500', Instrução:'bg-vinho-500/20 text-vinho-300',
+    Sentença:'bg-emerald-500/15 text-emerald-400', Recurso:'bg-amber-500/15 text-amber-400',
+    Execução:'bg-red-500/15 text-red-400', Julgamento:'bg-vinho-500/20 text-vinho-300',
+    Arquivado:'bg-grafite-300/20 text-grafite-300' };
+
+  $('#procTbody').innerHTML = slice.map(p => `
+    <tr>
+      <td><button onclick="toggleFav('${p.id}')" class="text-dourado-500">${p.fav?'<i data-lucide="star" class="w-4 h-4 fill-current"></i>':'<i data-lucide="star" class="w-4 h-4"></i>'}</button></td>
+      <td><div class="font-mono text-xs">${p.numero}</div><div class="text-[11px] opacity-60">${p.tribunal}</div></td>
+      <td><div class="font-medium">${p.cliente}</div><div class="text-[11px] opacity-60">${p.partes?.reu||''}</div></td>
+      <td><span class="chip bg-dourado-400/15 text-dourado-500">${p.area}</span></td>
+      <td><span class="chip ${phaseColors[p.fase]||''}">${p.fase}</span></td>
+      <td><span class="chip ${riskColors[p.risco]||''}">${p.risco}</span></td>
+      <td>${fmtBRL(p.valor)}</td>
+      <td>${p.proxAud?fmtDate(p.proxAud):'—'}</td>
+      <td>${p.status==='Ativo'?'<span class="chip bg-emerald-500/15 text-emerald-400">Ativo</span>':'<span class="chip bg-grafite-300/20 text-grafite-300">Arquivado</span>'}</td>
+      <td>
+        <div class="flex gap-1 justify-end">
+          <button onclick="openProcessoModal('${p.id}')" class="icon-btn tooltip" data-tooltip="Abrir"><i data-lucide="eye" class="w-4 h-4"></i></button>
+          <button onclick="toggleArquivar('${p.id}')" class="icon-btn tooltip" data-tooltip="Arquivar"><i data-lucide="archive" class="w-4 h-4"></i></button>
+          <button onclick="deleteProcesso('${p.id}')" class="icon-btn tooltip" data-tooltip="Excluir"><i data-lucide="trash-2" class="w-4 h-4 text-red-400"></i></button>
+        </div>
+      </td>
+    </tr>
+  `).join('') || `<tr><td colspan="10" class="text-center py-10 opacity-60">Nenhum processo encontrado.</td></tr>`;
+
+  $('#procPager').innerHTML = `
+    <span class="opacity-70">Mostrando <b>${slice.length}</b> de <b>${data.length}</b> processos</span>
+    <div class="flex gap-1">
+      <button ${procFilters.page<=1?'disabled':''} onclick="procFilters.page--;renderProcessos()" class="icon-btn"><i data-lucide="chevron-left" class="w-4 h-4"></i></button>
+      <span class="px-3 py-2">${procFilters.page} / ${totalPages}</span>
+      <button ${procFilters.page>=totalPages?'disabled':''} onclick="procFilters.page++;renderProcessos()" class="icon-btn"><i data-lucide="chevron-right" class="w-4 h-4"></i></button>
+    </div>
+  `;
+  $('#navProcCount').textContent = state.processos.filter(p=>p.status==='Ativo').length;
+  lucide.createIcons();
+}
+
+function toggleFav(id){ const p = state.processos.find(x=>x.id===id); if(p){ p.fav=!p.fav; persist(); renderProcessos(); } }
+function toggleArquivar(id){ const p = state.processos.find(x=>x.id===id); if(p){ p.status = p.status==='Ativo'?'Arquivado':'Ativo'; persist(); renderProcessos(); toast('Status atualizado','success'); } }
+function deleteProcesso(id){ if(!confirm('Excluir este processo?')) return; state.processos = state.processos.filter(p=>p.id!==id); persist(); renderProcessos(); toast('Processo excluído','warn'); }
+
+function exportProcessosCSV(){
+  const rows = [['Número','Cliente','Área','Tribunal','Fase','Risco','Valor','Status']];
+  getProcessos().forEach(p=>rows.push([p.numero,p.cliente,p.area,p.tribunal,p.fase,p.risco,p.valor,p.status]));
+  const csv = rows.map(r=>r.map(c=>'"'+String(c).replace(/"/g,'""')+'"').join(';')).join('\n');
+  const blob = new Blob([csv],{type:'text/csv;charset=utf-8;'});
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'processos.csv'; a.click();
+  toast('CSV exportado','success');
+}
+
+/* === Modal Processo === */
+function openProcessoModal(id){
+  const isNew = !id;
+  const p = isNew
+    ? { id:uid(), numero:'', cliente:'', area:'Cível', tribunal:'', vara:'', comarca:'', fase:'Inicial', risco:'Médio', prioridade:'Média', valor:0, fav:false, status:'Ativo', criado:new Date().toISOString().slice(0,10), proxAud:'', resumo:'', partes:{autor:'',reu:''}, andamentos:[] }
+    : state.processos.find(x=>x.id===id);
+
+  openModal(isNew?'Novo Processo':'Detalhes do Processo', `
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+      <div><label class="label">Número CNJ</label><input id="f_numero" class="input" value="${p.numero}"></div>
+      <div><label class="label">Cliente</label>
+        <input id="f_cliente" class="input" list="clientList" value="${p.cliente}">
+        <datalist id="clientList">${state.clientes.map(c=>`<option value="${c.nome}">`).join('')}</datalist>
+      </div>
+      <div><label class="label">Área</label>
+        <select id="f_area" class="input">${['Trabalhista','Tributário','Família','Empresarial','Cível','Consumidor','Criminal'].map(a=>`<option ${p.area===a?'selected':''}>${a}</option>`).join('')}</select>
+      </div>
+      <div><label class="label">Tribunal</label><input id="f_tribunal" class="input" value="${p.tribunal}"></div>
+      <div><label class="label">Vara</label><input id="f_vara" class="input" value="${p.vara}"></div>
+      <div><label class="label">Comarca</label><input id="f_comarca" class="input" value="${p.comarca}"></div>
+      <div><label class="label">Fase</label>
+        <select id="f_fase" class="input">${['Inicial','Citação','Conciliação','Instrução','Sentença','Recurso','Execução','Julgamento','Arquivado'].map(f=>`<option ${p.fase===f?'selected':''}>${f}</option>`).join('')}</select>
+      </div>
+      <div><label class="label">Risco</label>
+        <select id="f_risco" class="input">${['Baixo','Médio','Alto'].map(r=>`<option ${p.risco===r?'selected':''}>${r}</option>`).join('')}</select>
+      </div>
+      <div><label class="label">Prioridade</label>
+        <select id="f_prioridade" class="input">${['Baixa','Média','Alta'].map(r=>`<option ${p.prioridade===r?'selected':''}>${r}</option>`).join('')}</select>
+      </div>
+      <div><label class="label">Valor da causa</label><input id="f_valor" type="number" class="input" value="${p.valor}"></div>
+      <div><label class="label">Próxima audiência</label><input id="f_proxAud" type="date" class="input" value="${p.proxAud||''}"></div>
+      <div><label class="label">Status</label>
+        <select id="f_status" class="input">${['Ativo','Arquivado'].map(s=>`<option ${p.status===s?'selected':''}>${s}</option>`).join('')}</select>
+      </div>
+      <div class="lg:col-span-2"><label class="label">Parte autora</label><input id="f_autor" class="input" value="${p.partes?.autor||''}"></div>
+      <div class="lg:col-span-2"><label class="label">Parte ré</label><input id="f_reu" class="input" value="${p.partes?.reu||''}"></div>
+      <div class="lg:col-span-2"><label class="label">Resumo / Objeto</label><textarea id="f_resumo" rows="3" class="input">${p.resumo||''}</textarea></div>
+
+      <div class="lg:col-span-2 mt-2">
+        <div class="flex items-center justify-between">
+          <div class="label">Timeline de Andamentos</div>
+        </div>
+        <ol class="relative pl-5 space-y-2 mt-2 before:absolute before:left-1 before:top-1 before:bottom-1 before:w-px before:bg-dourado-500/30">
+          ${(p.andamentos||[]).slice().sort((a,b)=>new Date(b.data)-new Date(a.data)).map(a=>`
+            <li class="relative">
+              <span class="absolute -left-[14px] top-1 w-2.5 h-2.5 rounded-full bg-dourado-400"></span>
+              <div class="text-[11px] text-dourado-500">${fmtDate(a.data)}</div>
+              <div class="text-sm">${a.descricao}</div>
+            </li>`).join('') || '<li class="text-sm opacity-60">Nenhum andamento.</li>'}
+        </ol>
+        <div class="flex gap-2 mt-2">
+          <input id="newAndData" type="date" class="input flex-shrink-0 w-44">
+          <input id="newAndDesc" placeholder="Descrição do andamento" class="input flex-1">
+          <button onclick="addAndamento('${p.id}')" class="btn-ghost px-3 rounded-lg"><i data-lucide="plus" class="w-4 h-4"></i></button>
+        </div>
+      </div>
+
+      <div class="lg:col-span-2 mt-2">
+        <div class="label mb-2">Checklist jurídico</div>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-2 text-sm">
+          ${['Procuração assinada','Documentos pessoais','Contrato de honorários','Provas documentais','Quesitos para perícia'].map(t=>`
+            <label class="flex items-center gap-2 p-2 rounded-lg border border-gold/30">
+              <input type="checkbox" class="accent-dourado-400"><span>${t}</span>
+            </label>`).join('')}
+        </div>
+      </div>
+    </div>
+  `, [
+    { label:'Salvar', cls:'btn-primary', click: () => saveProcesso(p, isNew) },
+    { label:'Cancelar', cls:'btn-ghost', click: closeModal }
+  ]);
+}
+
+function addAndamento(pid){
+  const data = $('#newAndData').value, desc = $('#newAndDesc').value;
+  if(!data || !desc) return toast('Preencha data e descrição','warn');
+  const p = state.processos.find(x=>x.id===pid);
+  if(!p){ // novo processo ainda não salvo — apenas reabrir
+    return toast('Salve o processo antes de adicionar andamentos','info');
+  }
+  p.andamentos.push({data, descricao:desc}); persist();
+  openProcessoModal(pid);
+  toast('Andamento adicionado','success');
+}
+
+function saveProcesso(p, isNew){
+  p.numero = $('#f_numero').value; p.cliente = $('#f_cliente').value; p.area = $('#f_area').value;
+  p.tribunal = $('#f_tribunal').value; p.vara = $('#f_vara').value; p.comarca = $('#f_comarca').value;
+  p.fase = $('#f_fase').value; p.risco = $('#f_risco').value; p.prioridade = $('#f_prioridade').value;
+  p.valor = Number($('#f_valor').value)||0; p.proxAud = $('#f_proxAud').value;
+  p.status = $('#f_status').value; p.resumo = $('#f_resumo').value;
+  p.partes = { autor: $('#f_autor').value, reu: $('#f_reu').value };
+  if(isNew) state.processos.unshift(p);
+  persist(); closeModal();
+  if(currentView==='processos') renderProcessos(); else navigate(currentView);
+  toast(isNew?'Processo cadastrado':'Processo atualizado','success');
+}
+
+/* ==========================================================================
+   ===== PRAZOS & AGENDA =====
+   ========================================================================== */
+let calCursor = new Date(); calCursor.setDate(1);
+
+views.prazos = () => `
+  <section class="grid grid-cols-1 xl:grid-cols-3 gap-4">
+    <div class="glass rounded-2xl p-5 border border-gold xl:col-span-2">
+      <div class="flex items-center justify-between mb-3">
+        <h3 class="font-serif text-lg">Agenda — <span id="calMonth"></span></h3>
+        <div class="flex gap-1">
+          <button onclick="changeCal(-1)" class="icon-btn"><i data-lucide="chevron-left" class="w-4 h-4"></i></button>
+          <button onclick="calCursor = new Date(); calCursor.setDate(1); renderCalendar()" class="btn-ghost px-3 rounded-lg text-sm">Hoje</button>
+          <button onclick="changeCal(1)" class="icon-btn"><i data-lucide="chevron-right" class="w-4 h-4"></i></button>
+        </div>
+      </div>
+      <div class="grid grid-cols-7 gap-1 text-center text-[11px] uppercase tracking-wider text-dourado-500 mb-1">
+        ${['Dom','Seg','Ter','Qua','Qui','Sex','Sáb'].map(d=>`<div>${d}</div>`).join('')}
+      </div>
+      <div id="calGrid" class="grid grid-cols-7 gap-1"></div>
+    </div>
+    <div class="glass rounded-2xl p-5 border border-gold">
+      <div class="flex items-center justify-between mb-3">
+        <h3 class="font-serif text-lg">Próximos prazos</h3>
+        <button onclick="openPrazoModal()" class="btn-primary px-3 py-1.5 rounded-lg text-sm flex items-center gap-1"><i data-lucide="plus" class="w-4 h-4"></i>Novo</button>
+      </div>
+      <ul id="prazoList" class="space-y-2"></ul>
+    </div>
+  </section>
+`;
+
+views.prazos_after = () => { renderCalendar(); renderPrazoList(); };
+
+function changeCal(delta){ calCursor.setMonth(calCursor.getMonth()+delta); renderCalendar(); }
+function renderCalendar(){
+  const y = calCursor.getFullYear(), m = calCursor.getMonth();
+  $('#calMonth').textContent = calCursor.toLocaleDateString('pt-BR',{month:'long', year:'numeric'});
+  const first = new Date(y,m,1).getDay();
+  const days  = new Date(y,m+1,0).getDate();
+  const prev  = new Date(y,m,0).getDate();
+  const today = new Date(); today.setHours(0,0,0,0);
+
+  const cells = [];
+  for(let i=first-1; i>=0; i--) cells.push({d:prev-i, muted:true});
+  for(let d=1; d<=days; d++) cells.push({d, date:new Date(y,m,d)});
+  while(cells.length%7!==0) cells.push({d:cells.length-days-first+1, muted:true});
+
+  $('#calGrid').innerHTML = cells.map(c=>{
+    if(!c.date) return `<div class="cal-day muted"><div>${c.d}</div></div>`;
+    const dateStr = c.date.toISOString().slice(0,10);
+    const events = state.prazos.filter(p=>p.data===dateStr).concat(state.audiencias.filter(a=>a.data.slice(0,10)===dateStr).map(a=>({titulo:a.titulo, tipo:'Audiência'})));
+    const isToday = c.date.getTime()===today.getTime();
+    return `
+      <div class="cal-day ${isToday?'today':''} ${events.length?'has-event':''}" onclick="showDayEvents('${dateStr}')">
+        <div class="font-bold ${isToday?'text-dourado-500':''}">${c.d}</div>
+        <div class="mt-auto space-y-0.5">
+          ${events.slice(0,2).map(e=>`<div class="text-[10px] truncate ${e.tipo==='Audiência'?'text-vinho-300':'text-dourado-500'}">• ${e.titulo}</div>`).join('')}
+          ${events.length>2?`<div class="text-[10px] opacity-60">+${events.length-2} mais</div>`:''}
+        </div>
+      </div>`;
+  }).join('');
+  lucide.createIcons();
+}
+
+function showDayEvents(dateStr){
+  const prazos = state.prazos.filter(p=>p.data===dateStr);
+  const auds = state.audiencias.filter(a=>a.data.slice(0,10)===dateStr);
+  openModal('Eventos em ' + fmtDate(dateStr), `
+    <div class="space-y-3">
+      ${prazos.length?'<div class="label">Prazos</div>':''}
+      ${prazos.map(p=>`<div class="p-3 rounded-xl border border-gold flex justify-between"><div><div class="font-medium">${p.titulo}</div><div class="text-xs opacity-60">${p.tipo} · ${p.processoNumero||''}</div></div><span class="chip bg-dourado-400/15 text-dourado-500">${p.prioridade}</span></div>`).join('')}
+      ${auds.length?'<div class="label mt-3">Audiências</div>':''}
+      ${auds.map(a=>`<div class="p-3 rounded-xl border border-gold"><div class="font-medium">${a.titulo}</div><div class="text-xs opacity-60">${a.local} — ${a.data.slice(11)}</div></div>`).join('')}
+      ${!prazos.length&&!auds.length?'<div class="opacity-60 text-sm">Nenhum evento neste dia.</div>':''}
+    </div>
+  `, [{label:'Fechar', cls:'btn-ghost', click: closeModal}]);
+}
+
+function renderPrazoList(){
+  const itens = state.prazos.filter(p=>!p.concluido).sort((a,b)=>new Date(a.data)-new Date(b.data));
+  $('#prazoList').innerHTML = itens.map(p=>{
+    const d = diffDays(p.data);
+    const col = d<0?'red':d<=2?'red':d<=7?'amber':'emerald';
+    const cls = { red:'border-red-500/30 bg-red-500/10 text-red-400',
+                  amber:'border-amber-500/30 bg-amber-500/10 text-amber-400',
+                  emerald:'border-emerald-500/30 bg-emerald-500/10 text-emerald-400' }[col];
+    return `
+      <li class="p-3 rounded-xl border ${cls} flex gap-3 items-center">
+        <div class="w-12 text-center">
+          <div class="text-lg font-bold">${d<0?'!':d}</div>
+          <div class="text-[10px]">${d<0?'atras':'dias'}</div>
+        </div>
+        <div class="flex-1 min-w-0">
+          <div class="font-medium truncate">${p.titulo}</div>
+          <div class="text-[11px] opacity-80 truncate">${p.processoNumero||''} · ${p.tipo}</div>
+          <div class="text-[11px] opacity-80">${fmtDate(p.data)}</div>
+        </div>
+        <button onclick="concluirPrazo('${p.id}')" class="icon-btn tooltip" data-tooltip="Concluir"><i data-lucide="check" class="w-4 h-4"></i></button>
+        <button onclick="deletePrazo('${p.id}')" class="icon-btn tooltip" data-tooltip="Excluir"><i data-lucide="trash-2" class="w-4 h-4"></i></button>
+      </li>`;
+  }).join('') || '<li class="opacity-60 text-sm">Sem prazos pendentes.</li>';
+  lucide.createIcons();
+}
+
+function concluirPrazo(id){ const p = state.prazos.find(x=>x.id===id); if(p){ p.concluido=true; persist(); renderPrazoList(); renderCalendar(); toast('Prazo concluído','success'); } }
+function deletePrazo(id){ state.prazos = state.prazos.filter(p=>p.id!==id); persist(); renderPrazoList(); renderCalendar(); toast('Prazo removido','warn'); }
+
+function openPrazoModal(){
+  openModal('Novo Prazo', `
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+      <div class="md:col-span-2"><label class="label">Título</label><input id="np_t" class="input"></div>
+      <div><label class="label">Data</label><input id="np_d" type="date" class="input"></div>
+      <div><label class="label">Tipo</label>
+        <select id="np_tipo" class="input"><option>Prazo Processual</option><option>Reunião</option><option>Audiência</option><option>Outro</option></select>
+      </div>
+      <div><label class="label">Prioridade</label>
+        <select id="np_p" class="input"><option>Baixa</option><option>Média</option><option>Alta</option></select>
+      </div>
+      <div><label class="label">Processo</label>
+        <select id="np_proc" class="input"><option value="">—</option>${state.processos.map(p=>`<option>${p.numero}</option>`).join('')}</select>
+      </div>
+    </div>
+  `, [
+    { label:'Salvar', cls:'btn-primary', click: () => {
+      const t = $('#np_t').value, d=$('#np_d').value;
+      if(!t||!d) return toast('Preencha título e data','warn');
+      state.prazos.push({ id:uid(), titulo:t, data:d, tipo:$('#np_tipo').value, prioridade:$('#np_p').value, processoNumero:$('#np_proc').value, concluido:false });
+      persist(); closeModal(); renderPrazoList(); renderCalendar(); toast('Prazo criado','success');
+    }},
+    { label:'Cancelar', cls:'btn-ghost', click: closeModal }
+  ]);
+}
+
+/* ==========================================================================
+   ===== CLIENTES (CRM) =====
+   ========================================================================== */
+let cliSearch = '';
+views.clientes = () => `
+  <section class="glass rounded-2xl p-5 border border-gold flex gap-3 items-end">
+    <div class="flex-1"><label class="label">Buscar cliente</label>
+      <input id="cliSearch" class="input" placeholder="Nome, e-mail, documento…" value="${cliSearch}">
+    </div>
+    <button onclick="openClienteModal()" class="btn-primary px-4 py-2 rounded-lg flex items-center gap-2"><i data-lucide="user-plus" class="w-4 h-4"></i>Novo Cliente</button>
+  </section>
+  <section id="cliGrid" class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-4"></section>
+`;
+views.clientes_after = () => {
+  $('#cliSearch').addEventListener('input', e=>{ cliSearch = e.target.value; renderClientes(); });
+  renderClientes();
+};
+
+function renderClientes(){
+  const q = cliSearch.toLowerCase();
+  const list = state.clientes.filter(c => !q || (c.nome+c.email+c.doc+c.tel).toLowerCase().includes(q));
+  $('#cliGrid').innerHTML = list.map(c => {
+    const procs = state.processos.filter(p=>p.cliente===c.nome);
+    return `
+      <div class="glass rounded-2xl p-5 border border-gold animate-fade-in">
+        <div class="flex items-start gap-3">
+          <div class="w-12 h-12 rounded-xl bg-gradient-to-br from-vinho-500 to-vinho-700 grid place-content-center text-dourado-200 font-bold">${c.nome.split(' ').map(n=>n[0]).slice(0,2).join('')}</div>
+          <div class="flex-1 min-w-0">
+            <div class="font-medium truncate">${c.nome}</div>
+            <div class="text-[11px] opacity-60 truncate">${c.email} · ${c.tel}</div>
+          </div>
+          <span class="chip ${c.tipo==='PF'?'bg-royal-500/20 text-royal-300':'bg-vinho-500/20 text-vinho-300'}">${c.tipo}</span>
+        </div>
+        <div class="mt-3 flex flex-wrap gap-1">
+          ${c.tags.map(t=>`<span class="chip bg-dourado-400/15 text-dourado-500">${t}</span>`).join('')}
+        </div>
+        <div class="mt-3 grid grid-cols-3 gap-2 text-center text-[11px]">
+          <div class="p-2 rounded-lg bg-grafite-50/50 dark:bg-grafite-700/30"><div class="font-bold text-sm">${procs.length}</div><div class="opacity-60">Processos</div></div>
+          <div class="p-2 rounded-lg bg-grafite-50/50 dark:bg-grafite-700/30"><div class="font-bold text-sm">${state.honorarios.filter(h=>h.cliente===c.nome).length}</div><div class="opacity-60">Honorários</div></div>
+          <div class="p-2 rounded-lg bg-grafite-50/50 dark:bg-grafite-700/30"><div class="font-bold text-sm">${fmtDate(c.desde)}</div><div class="opacity-60">Desde</div></div>
+        </div>
+        <div class="flex justify-between mt-3">
+          <button onclick="viewCliente('${c.id}')" class="text-xs text-dourado-500 hover:underline">Abrir perfil →</button>
+          <div class="flex gap-1">
+            <button onclick="editCliente('${c.id}')" class="icon-btn"><i data-lucide="pencil" class="w-4 h-4"></i></button>
+            <button onclick="delCliente('${c.id}')" class="icon-btn"><i data-lucide="trash-2" class="w-4 h-4 text-red-400"></i></button>
+          </div>
+        </div>
+      </div>`;
+  }).join('') || '<div class="opacity-60">Nenhum cliente.</div>';
+  lucide.createIcons();
+}
+
+function viewCliente(id){
+  const c = state.clientes.find(x=>x.id===id);
+  const procs = state.processos.filter(p=>p.cliente===c.nome);
+  const hons  = state.honorarios.filter(h=>h.cliente===c.nome);
+  openModal(c.nome, `
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
+      <div class="lg:col-span-1 space-y-3">
+        <div class="text-center p-4 glass rounded-xl border border-gold">
+          <div class="w-20 h-20 mx-auto rounded-full bg-gradient-to-br from-vinho-500 to-vinho-700 grid place-content-center text-dourado-200 text-2xl font-bold">${c.nome.split(' ').map(n=>n[0]).slice(0,2).join('')}</div>
+          <div class="mt-3 font-serif text-lg">${c.nome}</div>
+          <span class="chip ${c.tipo==='PF'?'bg-royal-500/20 text-royal-300':'bg-vinho-500/20 text-vinho-300'}">${c.tipo} · ${c.doc}</span>
+        </div>
+        <div class="glass p-4 rounded-xl border border-gold space-y-1 text-sm">
+          <div class="flex gap-2 items-center"><i data-lucide="mail" class="w-4 h-4 text-dourado-500"></i>${c.email}</div>
+          <div class="flex gap-2 items-center"><i data-lucide="phone" class="w-4 h-4 text-dourado-500"></i>${c.tel}</div>
+          <div class="flex gap-2 items-center"><i data-lucide="calendar" class="w-4 h-4 text-dourado-500"></i>Desde ${fmtDate(c.desde)}</div>
+        </div>
+        <div class="glass p-4 rounded-xl border border-gold">
+          <div class="label mb-1">Anotações</div>
+          <p class="text-sm">${c.notas||'—'}</p>
+        </div>
+      </div>
+      <div class="lg:col-span-2 space-y-3">
+        <div class="glass p-4 rounded-xl border border-gold">
+          <div class="label mb-2">Processos vinculados (${procs.length})</div>
+          ${procs.map(p=>`<div class="flex justify-between items-center py-2 border-b border-gold/20 last:border-0">
+            <div><div class="text-sm font-medium">${p.numero}</div><div class="text-[11px] opacity-60">${p.area} · ${p.fase}</div></div>
+            <span class="chip bg-dourado-400/15 text-dourado-500">${fmtBRL(p.valor)}</span>
+          </div>`).join('') || '<div class="text-sm opacity-60">Nenhum processo.</div>'}
+        </div>
+        <div class="glass p-4 rounded-xl border border-gold">
+          <div class="label mb-2">Histórico Financeiro</div>
+          ${hons.map(h=>`<div class="flex justify-between items-center py-2 border-b border-gold/20 last:border-0 text-sm">
+            <div>${h.tipo} · ${fmtDate(h.vencimento)}</div>
+            <div class="flex items-center gap-2">${fmtBRL(h.valor)} <span class="chip ${h.status==='Recebido'?'bg-emerald-500/15 text-emerald-400':h.status==='Atrasado'?'bg-red-500/15 text-red-400':'bg-amber-500/15 text-amber-400'}">${h.status}</span></div>
+          </div>`).join('') || '<div class="text-sm opacity-60">Sem registros.</div>'}
+        </div>
+      </div>
+    </div>
+  `, [{label:'Fechar', cls:'btn-ghost', click:closeModal}]);
+}
+
+function openClienteModal(){ editCliente(); }
+function editCliente(id){
+  const isNew = !id;
+  const c = isNew ? { id:uid(), nome:'', tipo:'PF', doc:'', email:'', tel:'', tags:[], status:'Ativo', desde:new Date().toISOString().slice(0,10), notas:'' } : state.clientes.find(x=>x.id===id);
+  openModal(isNew?'Novo Cliente':'Editar Cliente', `
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+      <div class="md:col-span-2"><label class="label">Nome</label><input id="c_nome" class="input" value="${c.nome}"></div>
+      <div><label class="label">Tipo</label><select id="c_tipo" class="input"><option ${c.tipo==='PF'?'selected':''}>PF</option><option ${c.tipo==='PJ'?'selected':''}>PJ</option></select></div>
+      <div><label class="label">Documento</label><input id="c_doc" class="input" value="${c.doc}"></div>
+      <div><label class="label">E-mail</label><input id="c_email" class="input" value="${c.email}"></div>
+      <div><label class="label">Telefone</label><input id="c_tel" class="input" value="${c.tel}"></div>
+      <div class="md:col-span-2"><label class="label">Tags (separe por vírgula)</label><input id="c_tags" class="input" value="${c.tags.join(', ')}"></div>
+      <div class="md:col-span-2"><label class="label">Anotações</label><textarea id="c_notas" rows="3" class="input">${c.notas}</textarea></div>
+    </div>
+  `,[
+    {label:'Salvar', cls:'btn-primary', click:()=>{
+      c.nome=$('#c_nome').value; c.tipo=$('#c_tipo').value; c.doc=$('#c_doc').value;
+      c.email=$('#c_email').value; c.tel=$('#c_tel').value; c.notas=$('#c_notas').value;
+      c.tags = $('#c_tags').value.split(',').map(s=>s.trim()).filter(Boolean);
+      if(isNew) state.clientes.unshift(c);
+      persist(); closeModal(); renderClientes(); toast(isNew?'Cliente cadastrado':'Cliente atualizado','success');
+    }},
+    {label:'Cancelar', cls:'btn-ghost', click:closeModal}
+  ]);
+}
+function delCliente(id){ if(!confirm('Excluir cliente?')) return; state.clientes = state.clientes.filter(c=>c.id!==id); persist(); renderClientes(); toast('Cliente removido','warn'); }
+
+/* ==========================================================================
+   ===== FINANCEIRO =====
+   ========================================================================== */
+let timerStart = null, timerInterval = null;
+
+views.financeiro = () => {
+  const receber = state.honorarios.filter(h=>h.status==='A Receber').reduce((s,h)=>s+h.valor,0);
+  const atrasado = state.honorarios.filter(h=>h.status==='Atrasado').reduce((s,h)=>s+h.valor,0);
+  const recebido = state.honorarios.filter(h=>h.status==='Recebido').reduce((s,h)=>s+h.valor,0);
+  const despesas = state.despesas.reduce((s,d)=>s+d.valor,0);
+
+  return `
+  <section class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-4">
+    ${kpiCard('arrow-down-circle','A Receber', fmtBRL(receber), state.honorarios.filter(h=>h.status==='A Receber').length+' registros','dourado')}
+    ${kpiCard('alert-circle','Inadimplência', fmtBRL(atrasado), state.honorarios.filter(h=>h.status==='Atrasado').length+' atrasados','vinho')}
+    ${kpiCard('check-circle','Recebido', fmtBRL(recebido), 'mês corrente','emerald')}
+    ${kpiCard('arrow-up-circle','Despesas', fmtBRL(despesas), 'mês corrente','royal')}
+  </section>
+
+  <section class="grid grid-cols-1 xl:grid-cols-3 gap-4">
+    <div class="glass rounded-2xl p-5 border border-gold xl:col-span-2">
+      <h3 class="font-serif text-lg mb-3">Fluxo de Caixa</h3>
+      <canvas id="chartFluxo" height="120"></canvas>
+    </div>
+    <div class="glass rounded-2xl p-5 border border-gold">
+      <h3 class="font-serif text-lg mb-2 flex items-center gap-2"><i data-lucide="timer" class="w-4 h-4 text-dourado-500"></i>Timer de Trabalho</h3>
+      <div id="timerDisplay" class="font-serif text-4xl text-center my-4">00:00:00</div>
+      <div class="flex gap-2 justify-center">
+        <button onclick="startTimer()" class="btn-primary px-4 py-2 rounded-lg flex items-center gap-1"><i data-lucide="play" class="w-4 h-4"></i>Iniciar</button>
+        <button onclick="stopTimer()" class="btn-ghost px-4 py-2 rounded-lg flex items-center gap-1"><i data-lucide="square" class="w-4 h-4"></i>Parar</button>
+      </div>
+      <div class="label mt-4">Hora/cliente</div>
+      <input id="timerCliente" class="input" placeholder="Selecione cliente" list="clientList">
+      <datalist id="clientList">${state.clientes.map(c=>`<option value="${c.nome}">`).join('')}</datalist>
+      <div class="flex gap-2 mt-2">
+        <input id="timerRate" type="number" placeholder="R$/hora" class="input w-32" value="500">
+        <input id="timerHoras" type="number" placeholder="Horas" class="input w-24" value="0">
+      </div>
+    </div>
+  </section>
+
+  <section class="glass rounded-2xl p-5 border border-gold">
+    <div class="flex items-center justify-between mb-3">
+      <h3 class="font-serif text-lg">Honorários</h3>
+      <button onclick="openHonorarioModal()" class="btn-primary px-3 py-1.5 rounded-lg text-sm flex items-center gap-1"><i data-lucide="plus" class="w-4 h-4"></i>Novo</button>
+    </div>
+    <div class="overflow-x-auto">
+      <table class="tbl w-full">
+        <thead><tr><th>Cliente</th><th>Processo</th><th>Tipo</th><th>Valor</th><th>Vencimento</th><th>Status</th><th></th></tr></thead>
+        <tbody>${state.honorarios.map(h=>`
+          <tr>
+            <td>${h.cliente}</td>
+            <td class="font-mono text-xs">${h.processoNumero}</td>
+            <td><span class="chip bg-dourado-400/15 text-dourado-500">${h.tipo}</span></td>
+            <td>${fmtBRL(h.valor)}</td>
+            <td>${fmtDate(h.vencimento)}</td>
+            <td><span class="chip ${h.status==='Recebido'?'bg-emerald-500/15 text-emerald-400':h.status==='Atrasado'?'bg-red-500/15 text-red-400':'bg-amber-500/15 text-amber-400'}">${h.status}</span></td>
+            <td><button onclick="toggleHonStatus('${h.id}')" class="icon-btn tooltip" data-tooltip="Receber"><i data-lucide="check" class="w-4 h-4"></i></button></td>
+          </tr>`).join('')}
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="glass rounded-2xl p-5 border border-gold">
+    <h3 class="font-serif text-lg mb-3">Despesas</h3>
+    <div class="overflow-x-auto">
+      <table class="tbl w-full">
+        <thead><tr><th>Descrição</th><th>Categoria</th><th>Valor</th><th>Data</th><th>Status</th></tr></thead>
+        <tbody>${state.despesas.map(d=>`
+          <tr><td>${d.descricao}</td><td>${d.categoria}</td><td>${fmtBRL(d.valor)}</td><td>${fmtDate(d.data)}</td><td><span class="chip bg-emerald-500/15 text-emerald-400">${d.status}</span></td></tr>
+        `).join('')}</tbody>
+      </table>
+    </div>
+  </section>
+  `;
+};
+
+views.financeiro_after = () => {
+  new Chart($('#chartFluxo'),{
+    type:'bar',
+    data:{ labels:['Jan','Fev','Mar','Abr','Mai','Jun'], datasets:[
+      { label:'Recebido', data:[42,38,51,47,59,64], backgroundColor:'#D4AF88' },
+      { label:'Despesas', data:[12,14,13,16,16,17], backgroundColor:'#4A1D2F' }
+    ]},
+    options:{ plugins:{ legend:{ labels:{ color:'#9CA3AF' } } },
+      scales:{ x:{ ticks:{ color:'#9CA3AF' }, grid:{ display:false } },
+               y:{ ticks:{ color:'#9CA3AF', callback:v=>'R$'+v+'k' }, grid:{ color:'rgba(212,175,136,.08)' } } } }
+  });
+};
+
+function startTimer(){
+  if(timerInterval) return;
+  timerStart = Date.now();
+  timerInterval = setInterval(()=>{
+    const s = Math.floor((Date.now()-timerStart)/1000);
+    const h = String(Math.floor(s/3600)).padStart(2,'0');
+    const m = String(Math.floor((s%3600)/60)).padStart(2,'0');
+    const ss = String(s%60).padStart(2,'0');
+    $('#timerDisplay').textContent = `${h}:${m}:${ss}`;
+  },1000);
+  toast('Timer iniciado','info');
+}
+function stopTimer(){
+  if(!timerInterval) return;
+  clearInterval(timerInterval); timerInterval=null;
+  const secs = Math.floor((Date.now()-timerStart)/1000);
+  const horas = (secs/3600).toFixed(2);
+  $('#timerHoras').value = horas;
+  toast('Timer parado: '+horas+'h','success');
+}
+
+function toggleHonStatus(id){
+  const h = state.honorarios.find(x=>x.id===id);
+  if(!h) return;
+  h.status = h.status==='Recebido' ? 'A Receber' : 'Recebido';
+  persist(); navigate('financeiro'); toast('Status atualizado','success');
+}
+
+function openHonorarioModal(){
+  openModal('Novo Honorário', `
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+      <div><label class="label">Cliente</label><input id="h_cli" class="input" list="clientList"></div>
+      <div><label class="label">Processo</label>
+        <select id="h_proc" class="input"><option value="">—</option>${state.processos.map(p=>`<option>${p.numero}</option>`).join('')}</select>
+      </div>
+      <div><label class="label">Tipo</label><select id="h_tipo" class="input"><option>Fixo</option><option>Êxito</option><option>Hora</option></select></div>
+      <div><label class="label">Valor</label><input id="h_val" type="number" class="input"></div>
+      <div><label class="label">Vencimento</label><input id="h_venc" type="date" class="input"></div>
+      <div><label class="label">Status</label><select id="h_st" class="input"><option>A Receber</option><option>Recebido</option><option>Atrasado</option></select></div>
+    </div>
+  `,[
+    {label:'Salvar', cls:'btn-primary', click:()=>{
+      state.honorarios.push({ id:uid(), cliente:$('#h_cli').value, processoNumero:$('#h_proc').value, tipo:$('#h_tipo').value, valor:Number($('#h_val').value)||0, vencimento:$('#h_venc').value, status:$('#h_st').value });
+      persist(); closeModal(); navigate('financeiro'); toast('Honorário registrado','success');
+    }},
+    {label:'Cancelar', cls:'btn-ghost', click:closeModal}
+  ]);
+}
+
+/* ==========================================================================
+   ===== DOCUMENTOS =====
+   ========================================================================== */
+const docModelos = [
+  { id:'procuracao', nome:'Procuração Ad Judicia', icon:'file-signature', desc:'Outorga de poderes para representação judicial',
+    template:(d)=>`PROCURAÇÃO AD JUDICIA ET EXTRA\n\nOutorgante: ${d.cliente||'_________'}, ${d.doc||'CPF/CNPJ'}, residente em ${d.endereco||'_________'}.\n\nOutorgado: Dra. Jessica Batalha — OAB/SP 123.456.\n\nPelo presente instrumento, o(a) outorgante nomeia e constitui sua bastante procuradora a outorgada acima qualificada, conferindo-lhe poderes da cláusula ad judicia et extra para o foro em geral, em qualquer Juízo, Instância ou Tribunal, bem como poderes especiais para receber citação, confessar, transigir, desistir, firmar compromissos, receber e dar quitação.\n\nLocal e data: São Paulo, ${fmtDate(new Date())}.\n\n_______________________________\n${d.cliente||'Outorgante'}`
+  },
+  { id:'honorarios', nome:'Contrato de Honorários', icon:'file-check', desc:'Contrato de prestação de serviços advocatícios',
+    template:(d)=>`CONTRATO DE PRESTAÇÃO DE SERVIÇOS ADVOCATÍCIOS\n\nCONTRATANTE: ${d.cliente||'_________'}.\nCONTRATADA: Dra. Jessica Batalha, OAB/SP 123.456.\n\nObjeto: Patrocínio judicial e/ou extrajudicial em ${d.objeto||'_________'}.\n\nHonorários: O contratante pagará à contratada o valor de ${fmtBRL(d.valor||0)}, na forma ajustada, sem prejuízo dos honorários de êxito de ${d.exito||'20'}% sobre o proveito econômico obtido.\n\nFica eleito o foro da Comarca de São Paulo/SP.\n\nSão Paulo, ${fmtDate(new Date())}.\n\n______________________   ______________________\n   Contratante                   Contratada`
+  },
+  { id:'peticao', nome:'Petição Inicial', icon:'gavel', desc:'Modelo padrão de petição inicial cível',
+    template:(d)=>`EXCELENTÍSSIMO(A) SENHOR(A) DOUTOR(A) JUIZ(A) DE DIREITO DA ___ VARA CÍVEL DA COMARCA DE ${d.comarca||'_________'}\n\n${d.cliente||'_________'}, já qualificado(a), por sua advogada infra-assinada, vem, respeitosamente, à presença de Vossa Excelência, propor a presente AÇÃO ${d.acao||'___'}, em face de ${d.reu||'_________'}, pelos fatos e fundamentos a seguir.\n\nI - DOS FATOS\n${d.fatos||'(descrever os fatos)'}\n\nII - DO DIREITO\n${d.direito||'(fundamentação jurídica)'}\n\nIII - DOS PEDIDOS\nDiante do exposto, requer-se: (a) a citação da parte ré; (b) a procedência do pedido para condenar a ré ao pagamento de ${fmtBRL(d.valor||0)}; (c) condenação em custas e honorários.\n\nDá-se à causa o valor de ${fmtBRL(d.valor||0)}.\n\n${d.comarca||'São Paulo'}, ${fmtDate(new Date())}.\nJessica Batalha — OAB/SP 123.456`
+  },
+  { id:'contestacao', nome:'Contestação', icon:'shield', desc:'Modelo de contestação',
+    template:(d)=>`EXCELENTÍSSIMO(A) SENHOR(A) DOUTOR(A) JUIZ(A) DE DIREITO\n\nProcesso nº ${d.processo||'_________'}\n\n${d.cliente||'_________'}, já qualificado, vem, tempestivamente, apresentar CONTESTAÇÃO à ação proposta por ${d.autor||'_________'}, pelos fundamentos a seguir.\n\nI - PRELIMINARES\n${d.preliminares||'(matérias preliminares)'}\n\nII - DO MÉRITO\n${d.merito||'(impugnação dos fatos e do direito)'}\n\nIII - DOS PEDIDOS\nRequer a improcedência total dos pedidos, com a condenação do autor nas custas e honorários sucumbenciais.\n\n${d.comarca||'São Paulo'}, ${fmtDate(new Date())}.\nJessica Batalha — OAB/SP 123.456`
+  },
+  { id:'notificacao', nome:'Notificação Extrajudicial', icon:'mail', desc:'Notificação extrajudicial padrão',
+    template:(d)=>`NOTIFICAÇÃO EXTRAJUDICIAL\n\nDestinatário: ${d.reu||'_________'}\nRemetente: ${d.cliente||'_________'}\n\nPela presente, o(a) remetente NOTIFICA o(a) destinatário(a) para que, no prazo de ${d.prazo||'15'} dias, ${d.objeto||'cumpra a obrigação assumida'}, sob pena das medidas judiciais cabíveis.\n\n${d.comarca||'São Paulo'}, ${fmtDate(new Date())}.\n\nJessica Batalha — OAB/SP 123.456`
+  },
+  { id:'recibo', nome:'Recibo de Honorários', icon:'receipt', desc:'Recibo de pagamento de honorários',
+    template:(d)=>`RECIBO DE HONORÁRIOS\n\nRecebi de ${d.cliente||'_________'} a importância de ${fmtBRL(d.valor||0)} (${d.extenso||'valor por extenso'}), referente a ${d.objeto||'honorários advocatícios'}.\n\nPara clareza, firmo o presente.\n\nSão Paulo, ${fmtDate(new Date())}.\n\n______________________\nJessica Batalha — OAB/SP 123.456`
+  },
+  { id:'acordo', nome:'Termo de Acordo', icon:'handshake', desc:'Termo de acordo extrajudicial',
+    template:(d)=>`TERMO DE ACORDO EXTRAJUDICIAL\n\nPartes: ${d.cliente||'Parte A'} e ${d.reu||'Parte B'}.\n\nAs partes resolvem, de comum acordo, encerrar a controvérsia mediante o pagamento de ${fmtBRL(d.valor||0)} em ${d.parcelas||'1'} parcela(s), com vencimento em ${d.prazo||'__/__/____'}.\n\nO presente acordo dará plena, geral e irrevogável quitação ao objeto descrito.\n\n${d.comarca||'São Paulo'}, ${fmtDate(new Date())}.\n\n_______________      _______________\n${d.cliente||'Parte A'}     ${d.reu||'Parte B'}`
+  }
+];
+
+views.documentos = () => `
+  <section class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+    <aside class="glass rounded-2xl p-4 border border-gold lg:col-span-4">
+      <h3 class="font-serif text-lg mb-3">Modelos</h3>
+      <ul id="modeloList" class="space-y-1"></ul>
+    </aside>
+    <section class="lg:col-span-8 space-y-4">
+      <div id="docForm" class="glass rounded-2xl p-5 border border-gold"></div>
+      <div class="glass rounded-2xl p-5 border border-gold">
+        <div class="flex justify-between items-center mb-2">
+          <h4 class="font-serif text-lg">Preview</h4>
+          <button onclick="exportDocPDF()" class="btn-gold px-4 py-2 rounded-lg flex items-center gap-2 text-sm"><i data-lucide="download" class="w-4 h-4"></i>Exportar PDF</button>
+        </div>
+        <pre id="docPreview" class="bg-white/70 dark:bg-grafite-700/40 p-4 rounded-lg whitespace-pre-wrap text-sm leading-relaxed border border-gold/30 max-h-[400px] overflow-y-auto"></pre>
+      </div>
+    </section>
+  </section>
+`;
+
+let currentDoc = docModelos[0];
+views.documentos_after = () => {
+  $('#modeloList').innerHTML = docModelos.map(m=>`
+    <li><button onclick="selectDoc('${m.id}')" id="doc_${m.id}" class="nav-item w-full ${currentDoc.id===m.id?'active':''}">
+      <i data-lucide="${m.icon}" class="w-4 h-4"></i>
+      <div class="text-left"><div class="text-sm">${m.nome}</div><div class="text-[10px] opacity-60">${m.desc}</div></div>
+    </button></li>`).join('');
+  selectDoc(currentDoc.id);
+  lucide.createIcons();
+};
+
+function selectDoc(id){
+  currentDoc = docModelos.find(m=>m.id===id);
+  $$('#modeloList .nav-item').forEach(n=>n.classList.remove('active'));
+  $('#doc_'+id).classList.add('active');
+  const fields = ['cliente','doc','endereco','objeto','valor','exito','reu','autor','comarca','processo','fatos','direito','preliminares','merito','prazo','parcelas','extenso','acao'];
+  $('#docForm').innerHTML = `
+    <h4 class="font-serif text-lg mb-3">${currentDoc.nome}</h4>
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+      <div><label class="label">Cliente</label><input class="input doc-field" data-k="cliente" list="clientList"></div>
+      <div><label class="label">Processo</label><select class="input doc-field" data-k="processo"><option value="">—</option>${state.processos.map(p=>`<option>${p.numero}</option>`).join('')}</select></div>
+      <div><label class="label">Documento (CPF/CNPJ)</label><input class="input doc-field" data-k="doc"></div>
+      <div><label class="label">Comarca</label><input class="input doc-field" data-k="comarca" value="São Paulo/SP"></div>
+      <div><label class="label">Valor</label><input class="input doc-field" data-k="valor" type="number"></div>
+      <div><label class="label">Êxito (%)</label><input class="input doc-field" data-k="exito" value="20"></div>
+      <div class="md:col-span-2"><label class="label">Objeto / Descrição</label><input class="input doc-field" data-k="objeto"></div>
+      <div><label class="label">Parte ré</label><input class="input doc-field" data-k="reu"></div>
+      <div><label class="label">Parte autora</label><input class="input doc-field" data-k="autor"></div>
+      <div><label class="label">Endereço</label><input class="input doc-field" data-k="endereco"></div>
+      <div><label class="label">Prazo</label><input class="input doc-field" data-k="prazo"></div>
+      <div class="md:col-span-2"><label class="label">Fatos</label><textarea rows="2" class="input doc-field" data-k="fatos"></textarea></div>
+      <div class="md:col-span-2"><label class="label">Direito</label><textarea rows="2" class="input doc-field" data-k="direito"></textarea></div>
+    </div>
+  `;
+  $$('.doc-field').forEach(f => f.addEventListener('input', updatePreview));
+  updatePreview();
+}
+
+function updatePreview(){
+  const data = {};
+  $$('.doc-field').forEach(f=>data[f.dataset.k]=f.value);
+  data.valor = Number(data.valor)||0;
+  $('#docPreview').textContent = currentDoc.template(data);
+}
+
+function exportDocPDF(){
+  const { jsPDF } = window.jspdf;
+  const doc = new jsPDF();
+  const lines = doc.splitTextToSize($('#docPreview').textContent, 180);
+  doc.setFont('helvetica');
+  doc.setFontSize(14); doc.text(currentDoc.nome, 105, 18, {align:'center'});
+  doc.setLineWidth(.5); doc.line(15,22,195,22);
+  doc.setFontSize(11);
+  doc.text(lines, 15, 30);
+  doc.save(currentDoc.id + '_' + Date.now() + '.pdf');
+  toast('Documento PDF gerado','success');
+}
+
+/* ==========================================================================
+   ===== AUDIÊNCIAS =====
+   ========================================================================== */
+views.audiencias = () => `
+  <section class="flex justify-between items-center">
+    <p class="opacity-70 text-sm">Gerencie audiências, links de videoconferência e checklists.</p>
+    <button onclick="openAudModal()" class="btn-primary px-4 py-2 rounded-lg flex items-center gap-2"><i data-lucide="plus" class="w-4 h-4"></i>Nova Audiência</button>
+  </section>
+  <section class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+    ${state.audiencias.map(a=>{
+      const d = diffDays(a.data.slice(0,10));
+      const cor = d<=2?'text-red-400':d<=7?'text-amber-400':'text-emerald-400';
+      return `
+      <div class="glass rounded-2xl p-5 border border-gold">
+        <div class="flex justify-between items-start gap-3">
+          <div class="flex-1 min-w-0">
+            <h3 class="font-serif text-lg">${a.titulo}</h3>
+            <div class="text-[12px] opacity-70 mt-1">${a.processoNumero}</div>
+            <div class="text-sm mt-2 flex gap-2 items-center"><i data-lucide="map-pin" class="w-4 h-4 text-dourado-500"></i>${a.local}</div>
+            <div class="text-sm mt-1 flex gap-2 items-center"><i data-lucide="calendar" class="w-4 h-4 text-dourado-500"></i>${fmtDate(a.data.slice(0,10))} às ${a.data.slice(11)}</div>
+            ${a.link?`<a href="${a.link}" target="_blank" class="text-sm mt-1 flex gap-2 items-center text-royal-300 hover:underline"><i data-lucide="video" class="w-4 h-4"></i>Entrar na videoconferência</a>`:''}
+          </div>
+          <div class="text-right">
+            <div class="font-serif text-2xl ${cor}">${d}d</div>
+            <div class="text-[10px] opacity-60">restantes</div>
+          </div>
+        </div>
+        ${a.testemunhas?.length ? `<div class="mt-3"><div class="label">Testemunhas</div><div class="text-sm">${a.testemunhas.join(', ')}</div></div>`:''}
+        ${a.checklist?.length ? `<div class="mt-3">
+          <div class="label">Checklist</div>
+          <ul class="text-sm mt-1 space-y-1">
+            ${a.checklist.map((c,i)=>`<li><label class="flex items-center gap-2"><input type="checkbox" onchange="toggleAudCheck('${a.id}',${i})" ${c.d?'checked':''} class="accent-dourado-400">${c.t}</label></li>`).join('')}
+          </ul>
+        </div>`:''}
+        <div class="flex gap-2 mt-3 justify-end">
+          <button onclick="delAud('${a.id}')" class="icon-btn"><i data-lucide="trash-2" class="w-4 h-4 text-red-400"></i></button>
+        </div>
+      </div>`;
+    }).join('')}
+  </section>
+`;
+
+function toggleAudCheck(id,i){ const a=state.audiencias.find(x=>x.id===id); if(a){ a.checklist[i].d = !a.checklist[i].d; persist(); } }
+function delAud(id){ state.audiencias = state.audiencias.filter(a=>a.id!==id); persist(); navigate('audiencias'); toast('Audiência removida','warn'); }
+function openAudModal(){
+  openModal('Nova Audiência', `
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+      <div class="md:col-span-2"><label class="label">Título</label><input id="a_t" class="input"></div>
+      <div><label class="label">Processo</label><select id="a_proc" class="input">${state.processos.map(p=>`<option>${p.numero}</option>`).join('')}</select></div>
+      <div><label class="label">Data e hora</label><input id="a_d" type="datetime-local" class="input"></div>
+      <div class="md:col-span-2"><label class="label">Local</label><input id="a_l" class="input"></div>
+      <div class="md:col-span-2"><label class="label">Link videoconferência</label><input id="a_link" class="input"></div>
+      <div class="md:col-span-2"><label class="label">Testemunhas (separe por vírgula)</label><input id="a_test" class="input"></div>
+    </div>
+  `,[
+    {label:'Salvar', cls:'btn-primary', click:()=>{
+      state.audiencias.push({ id:uid(), titulo:$('#a_t').value, processoNumero:$('#a_proc').value, data:$('#a_d').value, local:$('#a_l').value, link:$('#a_link').value, testemunhas:$('#a_test').value.split(',').map(s=>s.trim()).filter(Boolean), checklist:[] });
+      persist(); closeModal(); navigate('audiencias'); toast('Audiência cadastrada','success');
+    }},
+    {label:'Cancelar', cls:'btn-ghost', click:closeModal}
+  ]);
+}
+
+/* ==========================================================================
+   ===== ARQUIVOS / CENTRAL DOCUMENTAL =====
+   ========================================================================== */
+views.arquivos = () => {
+  const grouped = {};
+  state.arquivos.forEach(a => { (grouped[a.cliente] ||= []).push(a); });
+  return `
+  <section class="flex justify-between items-center">
+    <p class="opacity-70 text-sm">Gerencie documentos por cliente e processo — estilo Drive.</p>
+    <button onclick="openArquivoModal()" class="btn-primary px-4 py-2 rounded-lg flex items-center gap-2"><i data-lucide="upload" class="w-4 h-4"></i>Upload</button>
+  </section>
+  <section class="space-y-4">
+    ${Object.entries(grouped).map(([cli,files])=>`
+      <div class="glass rounded-2xl p-5 border border-gold">
+        <div class="flex items-center gap-2 mb-3">
+          <i data-lucide="folder" class="w-5 h-5 text-dourado-500"></i>
+          <h3 class="font-serif text-lg">${cli}</h3>
+          <span class="chip bg-dourado-400/15 text-dourado-500 ml-auto">${files.length} arquivos</span>
+        </div>
+        <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3">
+          ${files.map(f=>`
+            <div class="p-3 rounded-xl border border-gold/30 hover:bg-dourado-400/10 transition cursor-pointer text-center">
+              <i data-lucide="${f.tipo==='PDF'?'file-text':f.tipo==='ZIP'?'archive':'file'}" class="w-8 h-8 mx-auto text-dourado-500"></i>
+              <div class="text-xs mt-2 truncate">${f.nome}</div>
+              <div class="text-[10px] opacity-60">${f.tamanho} · ${fmtDate(f.data)}</div>
+              <button onclick="delArquivo('${f.id}')" class="mt-1 text-[10px] text-red-400 hover:underline">remover</button>
+            </div>`).join('')}
+        </div>
+      </div>`).join('')}
+  </section>`;
+};
+
+function delArquivo(id){ state.arquivos = state.arquivos.filter(a=>a.id!==id); persist(); navigate('arquivos'); toast('Arquivo removido','warn'); }
+function openArquivoModal(){
+  openModal('Upload de Arquivo', `
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+      <div class="md:col-span-2"><label class="label">Nome do arquivo</label><input id="ar_nome" class="input" placeholder="ex: Procuração.pdf"></div>
+      <div><label class="label">Cliente</label><input id="ar_cli" class="input" list="clientList"></div>
+      <div><label class="label">Processo</label><select id="ar_proc" class="input"><option value="">—</option>${state.processos.map(p=>`<option>${p.numero}</option>`).join('')}</select></div>
+      <div><label class="label">Tipo</label><select id="ar_tipo" class="input"><option>PDF</option><option>DOCX</option><option>ZIP</option><option>IMG</option></select></div>
+      <div><label class="label">Tamanho</label><input id="ar_tam" class="input" value="120 KB"></div>
+      <div class="md:col-span-2 p-6 border-2 border-dashed border-gold rounded-xl text-center opacity-70">
+        <i data-lucide="cloud-upload" class="w-8 h-8 mx-auto"></i>
+        <div class="text-sm mt-2">Arraste arquivos aqui ou clique para selecionar (simulado)</div>
+      </div>
+    </div>
+  `,[
+    {label:'Enviar', cls:'btn-primary', click:()=>{
+      state.arquivos.push({ id:uid(), nome:$('#ar_nome').value||'arquivo.pdf', cliente:$('#ar_cli').value, processoNumero:$('#ar_proc').value, tipo:$('#ar_tipo').value, tamanho:$('#ar_tam').value, data:new Date().toISOString().slice(0,10) });
+      persist(); closeModal(); navigate('arquivos'); toast('Arquivo enviado','success');
+    }},
+    {label:'Cancelar', cls:'btn-ghost', click:closeModal}
+  ]);
+}
+
+/* ==========================================================================
+   ===== TAREFAS & NOTAS (Kanban) =====
+   ========================================================================== */
+views.tarefas = () => `
+  <section class="grid grid-cols-1 lg:grid-cols-3 gap-4" id="kanbanBoard">
+    ${['todo','doing','done'].map(col=>{
+      const titles={todo:'A Fazer', doing:'Em Andamento', done:'Concluído'};
+      const icons={todo:'circle', doing:'loader', done:'check-circle-2'};
+      return `
+      <div class="glass rounded-2xl border border-gold p-4 min-h-[300px]" data-col="${col}" ondragover="event.preventDefault()" ondrop="dropKanban(event,'${col}')">
+        <div class="flex items-center justify-between mb-3">
+          <h3 class="font-serif text-lg flex items-center gap-2"><i data-lucide="${icons[col]}" class="w-4 h-4 text-dourado-500"></i>${titles[col]}</h3>
+          <span class="chip bg-dourado-400/15 text-dourado-500">${state.tarefas.filter(t=>t.coluna===col).length}</span>
+        </div>
+        <div class="space-y-2">
+          ${state.tarefas.filter(t=>t.coluna===col).map(t=>`
+            <div draggable="true" ondragstart="dragKanban(event,'${t.id}')" class="kanban-card">
+              <div class="flex items-start justify-between gap-2">
+                <div class="text-sm font-medium flex-1">${t.titulo}</div>
+                <button onclick="delTarefa('${t.id}')"><i data-lucide="x" class="w-4 h-4 text-red-400"></i></button>
+              </div>
+              <div class="flex gap-1 mt-2 flex-wrap">
+                <span class="chip ${t.prioridade==='Alta'?'bg-red-500/15 text-red-400':t.prioridade==='Média'?'bg-amber-500/15 text-amber-400':'bg-emerald-500/15 text-emerald-400'}">${t.prioridade}</span>
+                ${t.tags.map(g=>`<span class="chip bg-dourado-400/15 text-dourado-500">${g}</span>`).join('')}
+              </div>
+            </div>`).join('')}
+        </div>
+        ${col==='todo'?`<button onclick="openTarefaModal()" class="mt-3 w-full btn-ghost py-2 rounded-lg text-sm flex items-center justify-center gap-1"><i data-lucide="plus" class="w-4 h-4"></i>Adicionar</button>`:''}
+      </div>`;
+    }).join('')}
+  </section>
+
+  <section class="glass rounded-2xl border border-gold p-5">
+    <div class="flex justify-between items-center mb-3">
+      <h3 class="font-serif text-lg flex items-center gap-2"><i data-lucide="sticky-note" class="w-4 h-4 text-dourado-500"></i>Notas Rápidas</h3>
+      <button onclick="openNotaModal()" class="btn-primary px-3 py-1.5 rounded-lg text-sm flex items-center gap-1"><i data-lucide="plus" class="w-4 h-4"></i>Nova Nota</button>
+    </div>
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
+      ${state.notas.map(n=>{
+        const cors={vinho:'from-vinho-500/30 to-vinho-700/30 border-vinho-300/30',royal:'from-royal-500/30 to-royal-700/30 border-royal-300/30',dourado:'from-dourado-400/30 to-dourado-600/30 border-dourado-300/30'};
+        return `<div class="p-4 rounded-xl bg-gradient-to-br ${cors[n.cor]||cors.dourado} border">
+          <div class="flex justify-between"><div class="font-serif text-base">${n.titulo}</div><button onclick="delNota('${n.id}')"><i data-lucide="x" class="w-4 h-4"></i></button></div>
+          <div class="text-sm mt-2 opacity-90">${n.conteudo}</div>
+          <div class="text-[10px] opacity-60 mt-2">${fmtDate(n.data)}</div>
+        </div>`;
+      }).join('')}
+    </div>
+  </section>
+`;
+
+let dragId = null;
+function dragKanban(e,id){ dragId = id; }
+function dropKanban(e,col){
+  const t = state.tarefas.find(x=>x.id===dragId);
+  if(t){ t.coluna = col; persist(); navigate('tarefas'); }
+}
+function delTarefa(id){ state.tarefas = state.tarefas.filter(t=>t.id!==id); persist(); navigate('tarefas'); }
+function delNota(id){ state.notas = state.notas.filter(n=>n.id!==id); persist(); navigate('tarefas'); }
+
+function openTarefaModal(){
+  openModal('Nova Tarefa', `
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+      <div class="md:col-span-2"><label class="label">Título</label><input id="t_t" class="input"></div>
+      <div><label class="label">Prioridade</label><select id="t_p" class="input"><option>Baixa</option><option>Média</option><option>Alta</option></select></div>
+      <div><label class="label">Tags (vírgula)</label><input id="t_g" class="input"></div>
+    </div>
+  `,[
+    {label:'Adicionar', cls:'btn-primary', click:()=>{
+      state.tarefas.push({ id:uid(), titulo:$('#t_t').value, prioridade:$('#t_p').value, coluna:'todo', tags:$('#t_g').value.split(',').map(s=>s.trim()).filter(Boolean) });
+      persist(); closeModal(); navigate('tarefas');
+    }},
+    {label:'Cancelar', cls:'btn-ghost', click:closeModal}
+  ]);
+}
+
+function openNotaModal(){
+  openModal('Nova Nota', `
+    <div class="grid grid-cols-1 gap-3">
+      <div><label class="label">Título</label><input id="n_t" class="input"></div>
+      <div><label class="label">Conteúdo</label><textarea id="n_c" rows="4" class="input"></textarea></div>
+      <div><label class="label">Cor</label>
+        <select id="n_cor" class="input"><option value="dourado">Dourado</option><option value="vinho">Vinho</option><option value="royal">Royal</option></select>
+      </div>
+    </div>
+  `,[
+    {label:'Salvar', cls:'btn-primary', click:()=>{
+      state.notas.push({ id:uid(), titulo:$('#n_t').value, conteudo:$('#n_c').value, cor:$('#n_cor').value, data:new Date().toISOString().slice(0,10) });
+      persist(); closeModal(); navigate('tarefas');
+    }},
+    {label:'Cancelar', cls:'btn-ghost', click:closeModal}
+  ]);
+}
+
+/* ==========================================================================
+   ===== ASSISTENTE JURÍDICO =====
+   ========================================================================== */
+views.assistente = () => `
+  <section class="glass rounded-2xl p-6 border border-gold relative overflow-hidden">
+    <div class="absolute -top-12 -right-12 w-60 h-60 rounded-full bg-vinho-500/20 blur-3xl"></div>
+    <div class="relative flex items-center gap-4">
+      <div class="w-14 h-14 rounded-2xl bg-gradient-to-br from-vinho-500 to-vinho-700 grid place-content-center shadow-glow">
+        <i data-lucide="sparkles" class="w-7 h-7 text-dourado-200"></i>
+      </div>
+      <div>
+        <h3 class="font-serif text-2xl text-gold-grad">Assistente Jurídico</h3>
+        <p class="text-sm opacity-70">Sugestões inteligentes para seus processos.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="grid grid-cols-1 xl:grid-cols-2 gap-4">
+    <div class="glass rounded-2xl p-5 border border-gold">
+      <h4 class="font-serif text-lg mb-2 flex items-center gap-2"><i data-lucide="list-checks" class="w-4 h-4 text-dourado-500"></i>Checklist por tipo de ação</h4>
+      <select id="asTipo" class="input mb-3">
+        <option>Reclamação Trabalhista</option>
+        <option>Ação de Cobrança</option>
+        <option>Mandado de Segurança</option>
+        <option>Divórcio Consensual</option>
+        <option>Defesa Criminal</option>
+      </select>
+      <ul id="asChecklist" class="space-y-1 text-sm"></ul>
+    </div>
+
+    <div class="glass rounded-2xl p-5 border border-gold">
+      <h4 class="font-serif text-lg mb-2 flex items-center gap-2"><i data-lucide="lightbulb" class="w-4 h-4 text-dourado-500"></i>Sugestões para hoje</h4>
+      <ul class="space-y-2 text-sm">
+        <li class="p-3 rounded-xl border border-gold/30"><b class="text-dourado-500">Prioridade:</b> revisar contestação do processo 4001122-34 (prazo em 2 dias).</li>
+        <li class="p-3 rounded-xl border border-gold/30"><b class="text-dourado-500">Cliente:</b> Ana Paula aguarda retorno desde 18/05 — agendar reunião.</li>
+        <li class="p-3 rounded-xl border border-gold/30"><b class="text-dourado-500">Financeiro:</b> 1 honorário atrasado (Fernando Castro) — emitir notificação.</li>
+        <li class="p-3 rounded-xl border border-gold/30"><b class="text-dourado-500">Estudo:</b> ler tese fixada no Tema 1099 STJ (anotada).</li>
+      </ul>
+    </div>
+
+    <div class="glass rounded-2xl p-5 border border-gold xl:col-span-2">
+      <h4 class="font-serif text-lg mb-2 flex items-center gap-2"><i data-lucide="file-search" class="w-4 h-4 text-dourado-500"></i>Resumo Processual</h4>
+      <select id="asProc" class="input mb-3">
+        ${state.processos.map(p=>`<option value="${p.id}">${p.numero} — ${p.cliente}</option>`).join('')}
+      </select>
+      <div id="asResumo" class="text-sm leading-relaxed bg-white/60 dark:bg-grafite-700/40 p-4 rounded-lg border border-gold/30"></div>
+    </div>
+  </section>
+`;
+
+const checklistsAcao = {
+  'Reclamação Trabalhista': ['CTPS digital','Contrato de trabalho','Holerites','Termo de rescisão','Prova de horas extras','Testemunhas'],
+  'Ação de Cobrança': ['Contrato','Notificação extrajudicial','Comprovantes','Cálculo atualizado','Procuração'],
+  'Mandado de Segurança': ['Ato impugnado','Documentação da violação','Liquidez do direito','Procuração específica'],
+  'Divórcio Consensual': ['Certidão de casamento','Documentos pessoais','Plano de partilha','Termo sobre filhos','Acordo de alimentos'],
+  'Defesa Criminal': ['Boletim de Ocorrência','Inquérito','Defesa preliminar','Testemunhas','Antecedentes']
+};
+
+views.assistente_after = () => {
+  const upd = () => {
+    const t = $('#asTipo').value;
+    $('#asChecklist').innerHTML = checklistsAcao[t].map(c=>`<li class="flex items-center gap-2 p-2 rounded-lg border border-gold/20"><input type="checkbox" class="accent-dourado-400"><span>${c}</span></li>`).join('');
+  };
+  $('#asTipo').addEventListener('change', upd); upd();
+
+  const updResumo = () => {
+    const p = state.processos.find(x=>x.id===$('#asProc').value);
+    if(!p){ $('#asResumo').textContent='—'; return; }
+    $('#asResumo').innerHTML = `
+      <b>${p.numero}</b> — ${p.area} · ${p.tribunal}<br>
+      <span class="opacity-80">Partes:</span> ${p.partes?.autor} × ${p.partes?.reu}<br>
+      <span class="opacity-80">Fase atual:</span> ${p.fase} · <span class="opacity-80">Risco:</span> ${p.risco} · <span class="opacity-80">Valor:</span> ${fmtBRL(p.valor)}<br>
+      <span class="opacity-80">Resumo:</span> ${p.resumo||'—'}<br>
+      <br>
+      <b class="text-dourado-500">Próximos passos sugeridos:</b><br>
+      • Verificar publicações desde último andamento (${p.andamentos[0]?fmtDate(p.andamentos[0].data):'—'}).<br>
+      • Atualizar checklist de documentos.<br>
+      • Confirmar prazo recursal se aplicável.<br>
+      • Comunicar cliente sobre próxima movimentação.
+    `;
+  };
+  $('#asProc').addEventListener('change', updResumo); updResumo();
+};
+
+/* ==========================================================================
+   ===== CONFIGURAÇÕES =====
+   ========================================================================== */
+views.config = () => `
+  <section class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+    <div class="glass rounded-2xl p-5 border border-gold">
+      <h3 class="font-serif text-lg mb-3">Perfil</h3>
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+        <div><label class="label">Nome</label><input class="input" value="${state.user.name}"></div>
+        <div><label class="label">OAB</label><input class="input" value="${state.user.oab}"></div>
+        <div class="md:col-span-2"><label class="label">E-mail</label><input class="input" value="${state.user.email}"></div>
+      </div>
+    </div>
+
+    <div class="glass rounded-2xl p-5 border border-gold">
+      <h3 class="font-serif text-lg mb-3">Aparência</h3>
+      <button onclick="toggleTheme()" class="btn-ghost px-4 py-2 rounded-lg flex items-center gap-2 mb-2"><i data-lucide="palette" class="w-4 h-4"></i>Alternar tema</button>
+      <p class="text-sm opacity-70">O sistema lembra sua preferência automaticamente.</p>
+    </div>
+
+    <div class="glass rounded-2xl p-5 border border-gold">
+      <h3 class="font-serif text-lg mb-3">Backup / Exportação</h3>
+      <button onclick="exportJSON()" class="btn-primary px-4 py-2 rounded-lg flex items-center gap-2 mb-2"><i data-lucide="download" class="w-4 h-4"></i>Exportar JSON</button>
+      <p class="text-sm opacity-70">Gera um backup completo dos dados em JSON.</p>
+    </div>
+
+    <div class="glass rounded-2xl p-5 border border-gold">
+      <h3 class="font-serif text-lg mb-3">Importar dados</h3>
+      <input id="importFile" type="file" accept="application/json" class="input">
+      <button onclick="importJSON()" class="btn-gold px-4 py-2 rounded-lg flex items-center gap-2 mt-2"><i data-lucide="upload" class="w-4 h-4"></i>Importar JSON</button>
+    </div>
+
+    <div class="glass rounded-2xl p-5 border border-gold lg:col-span-2">
+      <h3 class="font-serif text-lg mb-3 text-red-400">Zona de Perigo</h3>
+      <button onclick="resetData()" class="btn-ghost border-red-400/40 text-red-400 px-4 py-2 rounded-lg flex items-center gap-2"><i data-lucide="trash-2" class="w-4 h-4"></i>Restaurar dados de exemplo</button>
+    </div>
+  </section>
+`;
+
+function exportJSON(){
+  const blob = new Blob([JSON.stringify(state,null,2)],{type:'application/json'});
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'backup_jb.json'; a.click();
+  toast('Backup exportado','success');
+}
+function importJSON(){
+  const f = $('#importFile').files[0]; if(!f) return toast('Selecione um arquivo','warn');
+  const r = new FileReader();
+  r.onload = e => { try { state = JSON.parse(e.target.result); persist(); navigate('dashboard'); toast('Dados importados','success'); } catch{ toast('Arquivo inválido','error'); } };
+  r.readAsText(f);
+}
+function resetData(){ if(!confirm('Restaurar dados de exemplo? Isto apagará seus dados atuais.')) return; state = seedData(); persist(); navigate('dashboard'); toast('Dados restaurados','warn'); }
+
+/* ==========================================================================
+   ===== MODAL HELPERS =====
+   ========================================================================== */
+function openModal(title, html, actions=[]){
+  $('#modalTitle').textContent = title;
+  $('#modalBody').innerHTML = html;
+  $('#modalFooter').innerHTML = '';
+  actions.forEach(a=>{
+    const b = document.createElement('button');
+    b.className = a.cls + ' px-4 py-2 rounded-lg text-sm';
+    b.textContent = a.label;
+    b.onclick = a.click;
+    $('#modalFooter').appendChild(b);
+  });
+  $('#modalRoot').classList.remove('hidden');
+  $('#modalRoot').classList.add('flex');
+  lucide.createIcons();
+}
+function closeModal(){ $('#modalRoot').classList.add('hidden'); $('#modalRoot').classList.remove('flex'); }
+$('#modalClose').addEventListener('click', closeModal);
+$('#modalRoot').addEventListener('click', e => { if(e.target.id==='modalRoot') closeModal(); });
+
+/* ==========================================================================
+   ===== COMMAND PALETTE =====
+   ========================================================================== */
+const moduleMap = [
+  ['dashboard','Dashboard Executivo','layout-dashboard'],
+  ['processos','Processos','briefcase'],
+  ['prazos','Prazos & Agenda','calendar-clock'],
+  ['clientes','Clientes','users'],
+  ['financeiro','Financeiro','banknote'],
+  ['documentos','Documentos','file-text'],
+  ['audiencias','Audiências','gavel'],
+  ['arquivos','Arquivos','folder-open'],
+  ['tarefas','Tarefas','kanban'],
+  ['assistente','Assistente Jurídico','sparkles'],
+  ['config','Configurações','settings']
+];
+function openCmdk(){ $('#cmdk').classList.remove('hidden'); $('#cmdk').classList.add('flex'); $('#cmdkInput').value=''; renderCmdk(''); $('#cmdkInput').focus(); }
+function closeCmdk(){ $('#cmdk').classList.add('hidden'); $('#cmdk').classList.remove('flex'); }
+function renderCmdk(q){
+  q = q.toLowerCase();
+  const mods = moduleMap.filter(m=>m[1].toLowerCase().includes(q));
+  const procs = state.processos.filter(p=> (p.numero+p.cliente).toLowerCase().includes(q)).slice(0,5);
+  const clis = state.clientes.filter(c=> c.nome.toLowerCase().includes(q)).slice(0,5);
+  $('#cmdkResults').innerHTML = `
+    ${mods.length?'<div class="label px-2 py-1">Módulos</div>':''}
+    ${mods.map(m=>`<button onclick="navigate('${m[0]}');closeCmdk()" class="w-full nav-item"><i data-lucide="${m[2]}" class="w-4 h-4"></i>${m[1]}</button>`).join('')}
+    ${procs.length?'<div class="label px-2 py-1 mt-2">Processos</div>':''}
+    ${procs.map(p=>`<button onclick="navigate('processos');setTimeout(()=>openProcessoModal('${p.id}'),100);closeCmdk()" class="w-full nav-item"><i data-lucide="briefcase" class="w-4 h-4"></i><div class="text-left"><div class="text-sm">${p.numero}</div><div class="text-[10px] opacity-60">${p.cliente}</div></div></button>`).join('')}
+    ${clis.length?'<div class="label px-2 py-1 mt-2">Clientes</div>':''}
+    ${clis.map(c=>`<button onclick="navigate('clientes');setTimeout(()=>viewCliente('${c.id}'),100);closeCmdk()" class="w-full nav-item"><i data-lucide="user" class="w-4 h-4"></i>${c.nome}</button>`).join('')}
+  `;
+  lucide.createIcons();
+}
+$('#openCmdk').addEventListener('click', openCmdk);
+$('#cmdkInput').addEventListener('input', e=>renderCmdk(e.target.value));
+
+/* ==========================================================================
+   ===== TEMA / SIDEBAR / SHORTCUTS =====
+   ========================================================================== */
+function toggleTheme(){
+  document.documentElement.classList.toggle('dark');
+  state.prefs.theme = document.documentElement.classList.contains('dark') ? 'dark' : 'light';
+  persist();
+  toast('Tema alterado','info');
+}
+$('#themeToggle').addEventListener('click', toggleTheme);
+
+let collapsed = false;
+$('#collapseBtn').addEventListener('click', ()=>{
+  collapsed = !collapsed;
+  const sb = $('#sidebar');
+  if(collapsed){ sb.classList.remove('w-72'); sb.classList.add('w-20'); $$('.sb-text').forEach(e=>e.classList.add('hidden')); }
+  else { sb.classList.add('w-72'); sb.classList.remove('w-20'); $$('.sb-text').forEach(e=>e.classList.remove('hidden')); }
+});
+$('#mobileMenu').addEventListener('click', ()=>{
+  $('#sidebar').classList.remove('collapsed-mobile');
+  $('#mobileBackdrop').classList.remove('hidden');
+});
+$('#mobileBackdrop').addEventListener('click', ()=>{
+  $('#sidebar').classList.add('collapsed-mobile');
+  $('#mobileBackdrop').classList.add('hidden');
+});
+
+document.addEventListener('keydown', e=>{
+  if((e.ctrlKey||e.metaKey) && e.key.toLowerCase()==='k'){ e.preventDefault(); openCmdk(); }
+  if(e.key==='Escape'){ closeCmdk(); closeModal(); }
+  if((e.ctrlKey||e.metaKey) && e.key.toLowerCase()==='n' && currentView==='processos'){ e.preventDefault(); openProcessoModal(); }
+});
+
+/* ==========================================================================
+   ===== NAVEGAÇÃO E BOOT =====
+   ========================================================================== */
+$$('.nav-item[data-view]').forEach(n => n.addEventListener('click', ()=>navigate(n.dataset.view)));
+
+// Aplicar tema salvo
+if(state.prefs.theme==='light') document.documentElement.classList.remove('dark');
+if(window.innerWidth < 1024) $('#sidebar').classList.add('collapsed-mobile');
+
+// Inicializar ícones e abrir dashboard
+lucide.createIcons();
+navigate('dashboard');
+
+console.log('%cJessica Batalha — Painel Jurídico Inteligente', 'color:#D4AF88;font-family:serif;font-size:18px;font-weight:bold');
+console.log('Atalhos: Ctrl+K (busca global), Ctrl+N (novo processo), ESC (fechar)');
+</script>
+
+</body>
+</html>
